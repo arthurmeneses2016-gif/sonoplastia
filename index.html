@@ -3,35 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10243a">
-  <meta name="description" content="Central Web da IASD Santo Agostinho">
+  <meta name="theme-color" content="#101010">
+  <meta name="description" content="Central da Sonoplastia — IASD Santo Agostinho">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
-  <title>IASD Santo Agostinho · Central</title>
+  <title>Sonoplastia · IASD Santo Agostinho</title>
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; width: 100%; height: 100%; background: #0b1726; color: #fff; font-family: Arial, sans-serif; }
-    .app { height: 100dvh; display: flex; flex-direction: column; }
-    .bar { min-height: 42px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 7px 12px; background:#10243a; border-bottom:1px solid #263d56; }
-    .brand { font-size:13px; font-weight:700; letter-spacing:.2px; }
-    .open { color:#fff; text-decoration:none; font-size:12px; padding:7px 10px; border:1px solid #58718d; border-radius:8px; white-space:nowrap; }
-    iframe { display:block; width:100%; flex:1; border:0; background:#fff; }
-    .hint { display:none; padding:10px 14px; background:#fff4d6; color:#493800; font-size:13px; line-height:1.45; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #101010;
+    }
+    .app {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: #101010;
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #101010;
+    }
   </style>
 </head>
 <body>
   <main class="app">
-    <header class="bar">
-      <div class="brand">IASD Santo Agostinho · Central</div>
-      <a class="open" href="https://script.google.com/macros/s/AKfycbzRAMD5F2i_E_f00wrxEIa5hRzsBCPA3Z2-QkQUssfPOZs0qu06Cg92VNdX1fcnU70/exec" target="_blank" rel="noopener">Abrir separadamente</a>
-    </header>
-    <div class="hint" id="hint">
-      Se a Central não carregar nesta janela, atualize a implantação do Apps Script com a configuração indicada no arquivo LEIA-ME.
-      Você também pode tocar em “Abrir separadamente”.
-    </div>
     <iframe
-      title="Central Web IASD Santo Agostinho"
+      title="Central da Sonoplastia — IASD Santo Agostinho"
       src="https://script.google.com/macros/s/AKfycbzRAMD5F2i_E_f00wrxEIa5hRzsBCPA3Z2-QkQUssfPOZs0qu06Cg92VNdX1fcnU70/exec"
       allow="clipboard-read; clipboard-write; autoplay; fullscreen"
       allowfullscreen>
@@ -39,13 +46,10 @@
   </main>
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
     }
-    window.setTimeout(() => {
-      const frame = document.querySelector('iframe');
-      frame.addEventListener('error', () => document.getElementById('hint').style.display = 'block');
-      document.getElementById('hint').style.display = 'block';
-    }, 9000);
   </script>
 </body>
 </html>
