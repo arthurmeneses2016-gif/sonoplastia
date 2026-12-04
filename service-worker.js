@@ -1,5 +1,5 @@
-const CACHE_NAME = 'central-iasd-shell-v2';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png'];
+const CACHE_NAME = 'central-iasd-shell-v3';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/sonoplastia.svg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
