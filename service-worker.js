@@ -1,5 +1,5 @@
-const CACHE_NAME='central-iasd-shell-v5';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icons/sonoplastia-20261204.png'];
+const CACHE_NAME='central-iasd-shell-v6';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icons/sonoplastia-icone-v2.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(SHELL)));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))));self.clients.claim();});
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(u.origin!==self.location.origin||r.method!=='GET')return;
