@@ -16,7 +16,7 @@ export async function readSheet(accessToken,spreadsheetId,range){
 export async function readAllSheets(accessToken,spreadsheetId){
   const meta=await getSpreadsheet(accessToken,spreadsheetId);
   const tabs=meta.sheets||[];
-  const normalized=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const normalized=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
   const wanted={
     escala:['escala'],
     cadastro:['cadastro'],
@@ -37,5 +37,11 @@ export async function readAllSheets(accessToken,spreadsheetId){
       found[key]={title,values:result.values||[]};
     }
   }
-  return {title:meta.properties?.title||'',tabs:found,availableTabs:tabs.map(x=>x.properties?.title).filter(Boolean)};
+  const diagnostics={};
+  for(const tab of tabs){
+    const title=tab.properties?.title||'';
+    const key=Object.keys(found).find(k=>found[k].title===title);
+    diagnostics[title]={matched:key||null,rows:found[key]?.values?.length||0,headers:found[key]?.values?.[0]||[],gridRows:tab.properties?.gridProperties?.rowCount||0};
+  }
+  return {title:meta.properties?.title||'',tabs:found,availableTabs:tabs.map(x=>x.properties?.title).filter(Boolean),diagnostics};
 }
