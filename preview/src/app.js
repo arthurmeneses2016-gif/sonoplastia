@@ -7,6 +7,8 @@ const state = {
   accent: localStorage.getItem('sono-accent') || '#17191c',
   menuOpen: false,
   notice: '',
+  transitionDirection: 1,
+  transitionPending: false,
   config: loadConfig(),
   data: { cultos: [], escalas: [], anuncios: [], louvores: [], links: [], acoes: [], membros: [] }
 };
@@ -204,7 +206,23 @@ function current(){
 function render(){
   applyAppearance();
   const root=$('#app');
-  root.innerHTML=topbar()+current()+nav()+menu()+(state.notice?`<div class="toast">${esc(state.notice)}</div>`:'');
+  const update=()=>{
+    root.innerHTML=topbar()+current()+nav()+menu()+(state.notice?`<div class="toast">${esc(state.notice)}</div>`:'');
+    const page=root.querySelector('.page');
+    if(page){
+      page.style.setProperty('--page-direction',state.transitionDirection);
+      if(state.transitionPending)page.classList.add('page-enter');
+    }
+    state.transitionPending=false;
+  };
+  if(state.transitionPending && typeof document.startViewTransition==='function'){
+    try{
+      document.documentElement.style.setProperty('--page-direction',state.transitionDirection);
+      document.startViewTransition(update);
+      return;
+    }catch(error){}
+  }
+  update();
 }
 function seedDemo(){state.data=structuredClone(demo);render();}
 function loadLive(){
@@ -213,7 +231,20 @@ function loadLive(){
 }
 document.addEventListener('click',e=>{
   const tab=e.target.closest('[data-tab]');
-  if(tab){state.tab=tab.dataset.tab;state.menuOpen=false;render();return;}
+  if(tab){
+    const nextTab=tab.dataset.tab;
+    if(nextTab!==state.tab){
+      const fromIndex=Math.max(0,navItems.findIndex(([id])=>id===state.tab));
+      const toIndex=Math.max(0,navItems.findIndex(([id])=>id===nextTab));
+      state.transitionDirection=toIndex>=fromIndex?1:-1;
+      state.transitionPending=true;
+      try{history.pushState({sonoTab:nextTab},'',location.href);}catch(error){}
+      state.tab=nextTab;
+    }
+    state.menuOpen=false;
+    render();
+    return;
+  }
   const accent=e.target.closest('[data-accent]');
   if(accent){state.accent=accent.dataset.accent;render();return;}
   const action=e.target.closest('[data-action]')?.dataset.action;
@@ -226,3 +257,16 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{if(e.target.id==='theme-select'){state.theme=e.target.value;render();}});
 window.addEventListener('error',e=>{const root=$('#app');if(root&&!root.querySelector('.fatal-error'))root.insertAdjacentHTML('beforeend','<div class="fatal-error">Não foi possível carregar um componente. Atualize a página para tentar novamente.</div>');});
 if(demoMode())seedDemo();else loadLive();
+
+window.addEventListener('popstate',event=>{
+  const nextTab=event.state?.sonoTab;
+  if(nextTab && titles[nextTab]){
+    const fromIndex=Math.max(0,navItems.findIndex(([id])=>id===state.tab));
+    const toIndex=Math.max(0,navItems.findIndex(([id])=>id===nextTab));
+    state.transitionDirection=toIndex>=fromIndex?1:-1;
+    state.transitionPending=true;
+    state.tab=nextTab;
+    state.menuOpen=false;
+    render();
+  }
+});
