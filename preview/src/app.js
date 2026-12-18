@@ -269,12 +269,22 @@ function normHeader(value){
   return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 }
 function parseDate(value){
-  if(value instanceof Date)return value.toISOString().slice(0,10);
+  if(value instanceof Date&&!Number.isNaN(value.getTime()))return value.getFullYear()+'-'+String(value.getMonth()+1).padStart(2,'0')+'-'+String(value.getDate()).padStart(2,'0');
+  if(typeof value==='number'||(/^\d+(\.\d+)?$/.test(String(value||'').trim()))){
+    const serial=Number(value);
+    if(serial>20000&&serial<80000){
+      const date=new Date(Date.UTC(1899,11,30)+Math.floor(serial)*86400000);
+      return date.getUTCFullYear()+'-'+String(date.getUTCMonth()+1).padStart(2,'0')+'-'+String(date.getUTCDate()).padStart(2,'0');
+    }
+  }
   const s=String(value||'').trim();
-  let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
   if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
   m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  return m?m[1]+'-'+m[2]+'-'+m[3]:'';
+  if(m)return m[1]+'-'+m[2]+'-'+m[3];
+  const parsed=Date.parse(s);
+  if(Number.isFinite(parsed)&&s.length>5){const d=new Date(parsed);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  return '';
 }
 function rowsFrom(tab){
   if(!tab?.values?.length)return [];
@@ -301,7 +311,7 @@ function mapSheetData(payload){
   const playlists=rowsFrom(t.playlists);
   const byDate=new Map();
   escala.forEach((r,i)=>{
-    const data=parseDate(pick(r,'Data do culto','Data'));
+    const data=parseDate(pick(r,'Data do culto','Data_APP','Data'));
     if(!data)return;
     if(!byDate.has(data))byDate.set(data,{id:'escala-'+data,data,tipo:'Sonoplastia',nomes:[],observacoes:''});
     const nome=pick(r,'Nome');
@@ -344,7 +354,7 @@ function mapSheetData(payload){
     cultos,escalas:[...byDate.values()],anuncios:ads,membros:members,
     louvores:[...songMap.values()].sort((a,b)=>a.data.localeCompare(b.data)),
     links:linkRows.filter(x=>x.url||x.descricao),acoes:actionRows,playlists:playlistRows,
-    diagnostics:{spreadsheet:payload.title,tabs:payload.availableTabs,loaded:Object.keys(t).filter(k=>t[k])}
+    diagnostics:{spreadsheet:payload.title,tabs:payload.availableTabs,loaded:Object.keys(t).filter(k=>t[k]),escalaRows:escala.length,escalaDates:byDate.size,invalidEscalaDates:escala.filter(r=>!parseDate(pick(r,'Data do culto','Data_APP','Data'))).length}
   };
 }
 async function loadLive(){
