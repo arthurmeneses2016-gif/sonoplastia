@@ -1,51 +1,31 @@
-# PWA — IASD Santo Agostinho · Central Web
+# Central de Sonoplastia — PWA Mobile V2
 
-Este pacote cria uma camada PWA hospedável no GitHub Pages. O Google Apps Script continua sendo a aplicação/backend.
+Esta pasta contém a casca PWA instalável. A interface e as regras da Central continuam no Google Apps Script; as planilhas permanecem como fonte de dados.
 
 ## Arquivos
-- `index.html`: abre a Central publicada dentro de uma janela PWA.
-- `manifest.webmanifest`: nome, ícones e comportamento de instalação.
-- `service-worker.js`: mantém em cache apenas os arquivos estáticos desta camada PWA.
-- `icons/`: ícones nos tamanhos exigidos.
+- `index.html`: PWA standalone em tela cheia, com prévia de desenvolvimento e instalação Android/iOS.
+- `manifest.webmanifest`: identidade de instalação e ícones.
+- `service-worker.js`: cache somente do shell estático do PWA.
+- `icons/`: ícones de instalação já existentes no repositório.
 
-## Endereço do Apps Script configurado
-https://script.google.com/macros/s/AKfycbzRAMD5F2i_E_f00wrxEIa5hRzsBCPA3Z2-QkQUssfPOZs0qu06Cg92VNdX1fcnU70/exec
+## Integração
+- A URL padrão abre o Web App publicado (`/exec`).
+- Acrescentar `?preview=1` abre o Web App de desenvolvimento (`/dev`), que exige conta Google com permissão de editor.
+- A aplicação Apps Script é incorporada em iframe; a configuração de incorporação já existente no Apps Script deve ser mantida e as funções server-side devem continuar validando autorização.
 
-## ATENÇÃO — ajuste necessário no Apps Script para exibir em iframe
+## Projeto Apps Script
+A interface mobile correspondente está no pacote separado `Sonoplastia_AppsScript_Mobile_V2.zip`. Ela reaproveita as rotinas existentes de escalas, anúncios, repertório e membros, sem criar planilhas ou autenticação paralelas.
 
-O `doGet()` que você enviou atualmente não define a política de iframe. Para a tela hospedada no GitHub Pages conseguir exibir o Web App dentro dela, atualize o `doGet()` para:
+## Publicação segura
+1. Atualizar os arquivos do Apps Script e testar em `/dev` com usuário autorizado.
+2. Validar leitura e gravação controlada nos módulos Escalas, Anúncios e Louvores.
+3. Só depois atualizar a implantação oficial que atende o `/exec`.
+4. Ativar GitHub Pages para esta branch e raiz do repositório.
+5. Abrir o endereço HTTPS no Chrome e escolher Instalar aplicativo / Adicionar à tela inicial.
 
-```javascript
-function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
-    .setTitle('IASD Santo Agostinho · Central Web')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-}
-```
+## Limites conhecidos
+- A Central precisa de internet para consultar/gravar planilhas; o cache não armazena dados privados.
+- A área Perfil reutiliza a tela existente de membros e compromissos. O backend atual ainda não oferece um perfil individual vinculado à conta.
+- Há uma regra de auditoria que espera edição de Sonoplastia bloqueada, enquanto existe uma tela administrativa de edição. Isso precisa ser reconciliado antes de ampliar permissões de edição.
 
-**Segurança:** `ALLOWALL` permite que outros sites tentem incorporar a página. Antes de publicar essa alteração, confirme que as funções sensíveis do Apps Script continuam validando a identidade/permissão do usuário no servidor. Não confie apenas em esconder botões na interface. Se preferir não liberar iframe, a alternativa é trocar a página por um lançador que abre o endereço `/exec` diretamente.
-
-Depois de salvar o Apps Script, publique uma nova versão da implantação do Web App e teste o endereço `/exec` diretamente antes de testar o PWA.
-
-## Publicar no GitHub Pages
-1. Crie um repositório no GitHub, por exemplo `central-iasd-pwa`.
-2. Envie o conteúdo desta pasta para a raiz do repositório (não envie apenas o ZIP).
-3. No repositório, abra **Settings → Pages**.
-4. Em **Build and deployment**, selecione **Deploy from a branch**.
-5. Escolha a branch `main` e a pasta `/ (root)`, depois salve.
-6. Aguarde o GitHub informar o endereço HTTPS do site.
-7. Abra esse endereço no Chrome/Edge e use **Instalar aplicativo** ou **Adicionar à tela inicial**.
-
-## Limites atuais
-- O PWA precisa de internet para carregar a Central e consultar/gravar dados.
-- O service worker não armazena planilhas, dados de membros, fotos, vídeos nem respostas do Apps Script.
-- A instalação não substitui a autenticação e as permissões do Google.
-- O endereço do GitHub Pages é a camada de instalação; o endereço `/exec` continua sendo o Web App.
-
-## Testes obrigatórios antes de liberar à equipe
-- Abrir a Central no `/exec`.
-- Abrir o PWA no endereço do GitHub Pages.
-- Confirmar login Google, carregamento das telas e chamadas `google.script.run`.
-- Testar em Android e computador.
-- Testar todos os perfis/permissões antes de divulgar.
+A implantação pública do Apps Script não é atualizada automaticamente por um push ao código-fonte.
