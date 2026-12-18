@@ -1,4 +1,4 @@
-const CACHE='sonoplastia-pwa-preview-v16';
+const CACHE='sonoplastia-pwa-preview-v17';
 const FILES=['./','./index.html','./styles.css','./manifest.webmanifest','./src/app.js','./src/config.js','./src/sheets.js','../icons/sonoplastia-icone-v2.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));self.skipWaiting();});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('sonoplastia-pwa-preview-')&&key!==CACHE).map(key=>caches.delete(key)))));self.clients.claim();});
