@@ -12,3 +12,34 @@
 .bottom-nav{position:fixed;z-index:30;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,760px);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(18px);border-top:1px solid var(--border)}.bottom-nav button{border:0;background:transparent;display:grid;justify-items:center;gap:3px;padding:5px 2px;color:var(--muted)}.bottom-nav button span{font-size:20px;line-height:1}.bottom-nav button small{font-size:9px;font-weight:750}.bottom-nav button.active{color:var(--accent)}
 .settings{background:var(--surface);border:1px solid var(--border);border-radius:19px;padding:17px}.settings label{display:block;font-size:12px;font-weight:850;margin:12px 0 7px}.settings select,.settings input{width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:12px;border-radius:12px}.palette{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 18px}.palette button{width:35px;height:35px;border-radius:50%;border:3px solid var(--surface);outline:1px solid var(--border);background:var(--swatch)}.palette button.selected{outline:3px solid var(--accent);outline-offset:2px}.hint{font-size:11px;line-height:1.5;color:var(--muted)}.toast{position:fixed;z-index:50;left:16px;right:16px;bottom:100px;margin:auto;max-width:500px;padding:13px 16px;border-radius:14px;background:var(--text);color:var(--bg);font-size:12px;box-shadow:var(--shadow)}
 @media(min-width:600px){.page{padding:28px 25px}.page h1{font-size:34px}.hero{padding:28px}.quick-grid{gap:13px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+
+/* Identidade visual alinhada à tela inicial do aplicativo IASD */
+:root{--bg:#000;--surface:#101015;--surface2:#1a1b25;--border:#292a35;--text:#f6f6fa;--muted:#aeb0bd;--accent:#6654D9;--accent-soft:#6654D920}
+:root[data-theme="light"]{--bg:#f7f8fc;--surface:#fff;--surface2:#f0f2f8;--border:#e1e4ed;--text:#151827;--muted:#697184}
+:root[data-theme="dark"]{--bg:#000;--surface:#101015;--surface2:#1a1b25;--border:#292a35;--text:#f6f6fa;--muted:#aeb0bd}
+@media(prefers-color-scheme:dark){:root[data-theme="system"]{--bg:#000;--surface:#101015;--surface2:#1a1b25;--border:#292a35;--text:#f6f6fa;--muted:#aeb0bd}}
+.app-shell{max-width:760px;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.welcome-bar{display:flex;align-items:center;gap:13px;padding:calc(22px + env(safe-area-inset-top)) 20px 17px;background:var(--bg)}
+.profile-mark{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-size:27px}
+.welcome-copy{flex:1;min-width:0}.welcome-copy small{display:block;color:var(--muted);font-size:11px;letter-spacing:1.1px;font-weight:850}.welcome-copy strong{display:block;font-size:18px;font-weight:850;margin-top:4px}
+.notification-btn{width:50px;height:50px;border:0;border-radius:50%;background:var(--surface2);color:var(--accent);font-size:23px}
+.connection{font-size:7px;padding:5px 7px}
+.page{padding:4px 16px 35px}.home-page{padding-top:0}.church-hero{height:clamp(360px,88vw,500px);position:relative;overflow:hidden;border-radius:27px;background:#1b2030;color:white;box-shadow:0 16px 35px #0004}
+.facade-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.facade-shade{position:absolute;inset:0;background:linear-gradient(180deg,#06112708 25%,#07132b20 48%,#07132be0 100%)}
+.hero-content{position:absolute;left:20px;right:20px;bottom:22px}
+.hero-content>span{display:inline-flex;padding:8px 11px;border-radius:25px;border:1px solid #ffffff55;background:#ffffff25;backdrop-filter:blur(8px);font-size:9px;letter-spacing:1.1px;font-weight:900}
+.hero-content h1{font-size:clamp(27px,7vw,39px);line-height:1.08;letter-spacing:-1px;margin:17px 0 9px;color:#fff;font-weight:900}
+.hero-content p{font-size:14px;color:#fff;font-weight:700;margin:0 0 18px}
+.hero-cta{border:0;border-radius:17px;background:#fff;color:#14233f;font-weight:850;font-size:15px;padding:16px 20px;min-height:58px}
+.my-scales{padding-top:27px}.section-head{margin:0 3px 12px}.section-head h2{font-size:25px;letter-spacing:-.6px}.section-head p{font-size:13px;margin-top:5px}
+.scale-highlight{display:flex;align-items:center;gap:15px;margin:22px 2px 0;padding:18px 15px;border-radius:25px;background:linear-gradient(115deg,#17152b,#171821);border:1px solid #34333f;min-height:125px;box-shadow:0 10px 26px #0003}
+.scale-date{width:86px;height:86px;flex:0 0 86px;display:grid;place-items:center;border-radius:24px;background:#303aa5;color:white}.scale-date b{font-size:25px}
+.scale-info{flex:1;min-width:0}.scale-info strong{display:block;font-size:17px}.scale-info small{display:block;margin-top:8px;color:#aeb4c8;font-size:10px;letter-spacing:1px;font-weight:850}.scale-index{font-size:14px;color:var(--accent);font-weight:800}
+.notice-section{padding-top:29px}.notice-section .section-head{display:flex;align-items:center}.see-all{border:0;background:transparent;color:#a99cff;font-weight:700;font-size:13px}
+.notice-section .item-card,.activity-section .item-card{background:var(--surface);border-radius:18px}
+.quick-access{padding-top:25px}.activity-section{padding-top:25px}
+.bottom-nav{bottom:calc(12px + env(safe-area-inset-bottom));left:50%;width:calc(min(100%,680px) - 38px);border:1px solid #454550;border-radius:40px;padding:8px 10px;background:color-mix(in srgb,#1b1b23 94%,transparent);box-shadow:0 12px 35px #0007;transform:translateX(-50%);backdrop-filter:blur(22px)}
+.bottom-nav button{color:#e4e5ec;padding:7px 2px}.bottom-nav button span{font-size:22px}.bottom-nav button.active{color:#fff}.bottom-nav button.active span{width:48px;height:42px;border-radius:24px;display:grid;place-items:center;background:#303aa5;color:white}.bottom-nav button small{font-size:9px}
+@media(min-width:600px){.page{padding-left:24px;padding-right:24px}.church-hero{height:420px}.hero-content{left:28px;bottom:28px}.scale-highlight{padding:20px 22px}}
