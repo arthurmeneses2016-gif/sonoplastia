@@ -197,7 +197,9 @@ function songs(){
 }
 function current(){
   switch(state.tab){
-    case'escalas':return scales();
+    case'escalas':
+      try{return scales();}
+      catch(error){console.error('Erro ao abrir Escalas:',error);return '<main class="page inner-page"><p class="eyebrow">ORGANIZAÇÃO DA EQUIPE</p><h1>Escalas</h1><p class="lead">Não foi possível montar a lista neste momento.</p><section class="settings-card"><strong>Erro ao exibir as escalas</strong><p class="hint">'+esc(error?.message||'Erro inesperado')+'</p><button class="solid-button" data-action="reload-sheets">Tentar carregar novamente</button></section></main>';}
     case'anuncios':return ads();
     case'membros':return members();
     case'administracao':return admin();
@@ -381,7 +383,7 @@ document.addEventListener('click',e=>{
       state.transitionPending=true;
       try{history.pushState({sonoTab:nextTab},'',location.href);}catch(error){}
       state.tab=nextTab;
-      render();
+      try{render();}catch(error){console.error('Erro de navegação:',error);state.notice='Erro ao abrir '+(titles[nextTab]||'a tela')+': '+(error?.message||'falha inesperada');state.tab=nextTab;const root=$('#app');if(root)root.innerHTML='<main class="page inner-page"><h1>'+esc(titles[nextTab]||'Central')+'</h1><p>Não foi possível exibir esta tela.</p><p>'+esc(error?.message||'Erro inesperado')+'</p></main>'+nav();}
       requestAnimationFrame(()=>{const page=$('#app .page');if(page)page.scrollTop=state.scrollPositions[nextTab]||0;});
       return;
     }
@@ -397,6 +399,7 @@ document.addEventListener('click',e=>{
   if(action==='notifications'){notice('A central de notificações será conectada aos avisos da equipe.');}
   if(action==='save-config'){state.config={spreadsheetId:$('#sheet-id')?.value.trim(),clientId:$('#oauth-id')?.value.trim()};saveConfig(state.config);notice('Configuração salva neste dispositivo.');}
   if(action==='google-connect'){connectGoogle();}
+  if(action==='reload-sheets'){loadLive();}
   if(action==='google-disconnect'){state.accessToken=null;state.googleUser=null;state.googleTokenClient=null;render();notice('Sessão Google desconectada neste dispositivo.');}
   if(action==='clear-config'){clearConfig();state.config=loadConfig();state.accessToken=null;state.googleUser=null;render();}
 });
