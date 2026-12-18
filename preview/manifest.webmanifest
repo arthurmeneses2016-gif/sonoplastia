@@ -1,20 +1,16 @@
 {
-  "id": "./",
-  "name": "IASD Santo Agostinho · Central de Sonoplastia",
-  "short_name": "Sonoplastia",
-  "description": "Aplicativo independente do Ministério da Música da IASD Santo Agostinho.",
-  "lang": "pt-BR",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
-  "orientation": "portrait",
-  "background_color": "#090812",
-  "theme_color": "#090812",
-  "prefer_related_applications": false,
-  "icons": [
-    {"src": "../icons/sonoplastia-icone-v2.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "../icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "../icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  "id":"./",
+  "name":"IASD Santo Agostinho · Central de Sonoplastia",
+  "short_name":"Sonoplastia",
+  "description":"Central independente de Sonoplastia da IASD Santo Agostinho.",
+  "lang":"pt-BR",
+  "start_url":"./?demo=1",
+  "scope":"./",
+  "display":"standalone",
+  "orientation":"portrait",
+  "background_color":"#f7f7fc",
+  "theme_color":"#f7f7fc",
+  "icons":[
+    {"src":"../icons/sonoplastia-icone-v2.png","sizes":"192x192","type":"image/png","purpose":"any"}
   ]
 }
