@@ -1,0 +1,72 @@
+/*
+  FRAGMENTO DE REGRAS — integrar dentro de:
+  service cloud.firestore {
+    match /databases/{database}/documents {
+
+  NÃO substitua o arquivo firestore.rules existente por este fragmento.
+  Ele usa o helper isVerifiedAdmin() já presente nas regras atuais.
+*/
+
+function isSonoplastiaApproved() {
+  return request.auth != null
+    && request.auth.token.email_verified == true
+    && exists(/databases/$(database)/documents/iasd_dev_members/$(request.auth.uid))
+    && get(/databases/$(database)/documents/iasd_dev_members/$(request.auth.uid)).data.status == 'approved';
+}
+
+function canManageSonoplastia() {
+  return isSonoplastiaApproved() && (
+    isVerifiedAdmin() || (
+      exists(/databases/$(database)/documents/iasd_dev_ministry_directors/$(request.auth.uid))
+      && get(/databases/$(database)/documents/iasd_dev_ministry_directors/$(request.auth.uid)).data.active == true
+      && get(/databases/$(database)/documents/iasd_dev_ministry_directors/$(request.auth.uid)).data.ministries is list
+      && 'sonoplastia' in get(/databases/$(database)/documents/iasd_dev_ministry_directors/$(request.auth.uid)).data.ministries
+    )
+  );
+}
+
+match /sonoplastia_v2_cultos/{documentId} {
+  allow get, list: if isSonoplastiaApproved();
+  allow create, update: if canManageSonoplastia()
+    && request.resource.data.dateISO is string
+    && request.resource.data.dateISO.matches('^\\d{4}-\\d{2}-\\d{2}$')
+    && request.resource.data.titulo is string
+    && request.resource.data.titulo.size() <= 120;
+  allow delete: if canManageSonoplastia();
+}
+
+match /sonoplastia_v2_escalas/{documentId} {
+  allow get, list: if isSonoplastiaApproved();
+  allow create, update: if canManageSonoplastia()
+    && request.resource.data.dateISO is string
+    && request.resource.data.dateISO.matches('^\\d{4}-\\d{2}-\\d{2}$')
+    && request.resource.data.tipo is string
+    && request.resource.data.tipo.size() <= 60
+    && request.resource.data.equipe is list
+    && request.resource.data.equipe.size() <= 40;
+  allow delete: if canManageSonoplastia();
+}
+
+match /sonoplastia_v2_anuncios/{documentId} {
+  allow get, list: if isSonoplastiaApproved();
+  allow create, update: if canManageSonoplastia()
+    && request.resource.data.dateISO is string
+    && request.resource.data.dateISO.matches('^\\d{4}-\\d{2}-\\d{2}$')
+    && request.resource.data.titulo is string
+    && request.resource.data.titulo.size() > 0
+    && request.resource.data.titulo.size() <= 120
+    && request.resource.data.descricao is string
+    && request.resource.data.descricao.size() <= 2000
+    && request.resource.data.ativo is bool;
+  allow delete: if canManageSonoplastia();
+}
+
+match /sonoplastia_v2_louvores/{documentId} {
+  allow get, list: if isSonoplastiaApproved();
+  allow create, update: if canManageSonoplastia()
+    && request.resource.data.dateISO is string
+    && request.resource.data.dateISO.matches('^\\d{4}-\\d{2}-\\d{2}$')
+    && request.resource.data.musicas is list
+    && request.resource.data.musicas.size() <= 30;
+  allow delete: if canManageSonoplastia();
+}
