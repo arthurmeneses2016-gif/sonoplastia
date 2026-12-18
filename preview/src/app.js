@@ -9,6 +9,7 @@ const state = {
   notice: '',
   transitionDirection: 1,
   transitionPending: false,
+  scrollPositions: {},
   config: loadConfig(),
   data: { cultos: [], escalas: [], anuncios: [], louvores: [], links: [], acoes: [], membros: [] }
 };
@@ -207,7 +208,7 @@ function render(){
   applyAppearance();
   const root=$('#app');
   const update=()=>{
-    root.innerHTML=topbar()+current()+nav()+menu()+(state.notice?`<div class="toast">${esc(state.notice)}</div>`:'');
+    root.innerHTML=current()+nav()+(state.notice?`<div class="toast">${esc(state.notice)}</div>`:'');
     const page=root.querySelector('.page');
     if(page){
       page.style.setProperty('--page-direction',state.transitionDirection);
@@ -234,12 +235,16 @@ document.addEventListener('click',e=>{
   if(tab){
     const nextTab=tab.dataset.tab;
     if(nextTab!==state.tab){
+      state.scrollPositions[state.tab]=window.scrollY;
       const fromIndex=Math.max(0,navItems.findIndex(([id])=>id===state.tab));
       const toIndex=Math.max(0,navItems.findIndex(([id])=>id===nextTab));
       state.transitionDirection=toIndex>=fromIndex?1:-1;
       state.transitionPending=true;
       try{history.pushState({sonoTab:nextTab},'',location.href);}catch(error){}
       state.tab=nextTab;
+      render();
+      requestAnimationFrame(()=>window.scrollTo({top:state.scrollPositions[nextTab]||0,behavior:'instant'}));
+      return;
     }
     state.menuOpen=false;
     render();
@@ -262,6 +267,7 @@ if(!history.state?.sonoTab){history.replaceState({...history.state,sonoTab:state
 window.addEventListener('popstate',event=>{
   const nextTab=event.state?.sonoTab || 'inicio';
   if(titles[nextTab]){
+    state.scrollPositions[state.tab]=window.scrollY;
     const fromIndex=Math.max(0,navItems.findIndex(([id])=>id===state.tab));
     const toIndex=Math.max(0,navItems.findIndex(([id])=>id===nextTab));
     state.transitionDirection=toIndex>=fromIndex?1:-1;
@@ -269,5 +275,6 @@ window.addEventListener('popstate',event=>{
     state.tab=nextTab;
     state.menuOpen=false;
     render();
+    requestAnimationFrame(()=>window.scrollTo({top:state.scrollPositions[nextTab]||0,behavior:'instant'}));
   }
 });
