@@ -90,7 +90,7 @@ function navIcon(id,active){
 }
 function nav(){
   const activeIndex=Math.max(0,navItems.findIndex(([id])=>id===state.tab));
-  return `<nav class="bottom-nav" aria-label="Navegação principal" style="--nav-index:${activeIndex}">
+  return `<nav class="bottom-nav" aria-label="Navegação principal" style="--nav-left:calc(${(activeIndex+0.5)*20}% - 21px)">
     <span class="nav-selection" aria-hidden="true"></span>
     ${navItems.map(([id,,label])=>`<button type="button" class="nav-item ${state.tab===id?'active':''}" data-tab="${id}" aria-label="${label}" title="${label}" aria-current="${state.tab===id?'page':'false'}"><span class="nav-icon">${navIcon(id,state.tab===id)}</span></button>`).join('')}
   </nav>`;
