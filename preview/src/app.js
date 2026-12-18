@@ -212,7 +212,10 @@ function render(){
     const page=root.querySelector('.page');
     if(page){
       page.style.setProperty('--page-direction',state.transitionDirection);
-      if(state.transitionPending && typeof document.startViewTransition!=='function')page.classList.add('page-enter');
+      if(state.transitionPending && typeof document.startViewTransition!=='function'){
+        page.classList.add('page-enter');
+        page.addEventListener('animationend',()=>page.classList.remove('page-enter'),{once:true});
+      }
     }
     state.transitionPending=false;
   };
