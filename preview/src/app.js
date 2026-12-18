@@ -1,4 +1,5 @@
 import { loadConfig, saveConfig, clearConfig } from './config.js';
+import { readSheet } from './sheets.js';
 
 const $ = (s, root=document) => root.querySelector(s);
 const state = {
@@ -11,6 +12,9 @@ const state = {
   transitionPending: false,
   scrollPositions: {},
   config: loadConfig(),
+  accessToken: null,
+  googleUser: null,
+  googleTokenClient: null,
   data: { cultos: [], escalas: [], anuncios: [], louvores: [], links: [], acoes: [], membros: [] }
 };
 
@@ -184,7 +188,8 @@ function appearance(){
 }
 function connection(){
   const c=state.config;
-  return `<main class="page inner-page"><p class="eyebrow">INTEGRAÇÃO DE DADOS</p><h1>Conexão com planilha</h1><p class="lead">A prévia está isolada do aplicativo atual. A conexão real depende da autorização Google e do mapeamento confirmado das colunas.</p><section class="settings-card"><label for="sheet-id">ID da planilha</label><input id="sheet-id" value="${esc(c.spreadsheetId||'')}" placeholder="ID da planilha Google"><label for="oauth-id">OAuth Client ID</label><input id="oauth-id" value="${esc(c.clientId||'')}" placeholder="Cliente OAuth do Google"><p class="hint">Não informe senhas, chaves privadas ou credenciais de service account.</p><button class="solid-button" data-action="save-config">Salvar configuração</button><button class="plain-button" data-action="clear-config">Limpar configuração</button></section></main>`;
+  const signed=!!state.accessToken;
+  return `<main class="page inner-page"><p class="eyebrow">INTEGRAÇÃO DE DADOS</p><h1>Conexão com planilha</h1><p class="lead">Autorize sua própria conta Google para testar o acesso à planilha oficial da Sonoplastia.</p><section class="settings-card"><label for="sheet-id">ID da planilha</label><input id="sheet-id" value="${esc(c.spreadsheetId||'1IymLrsdynXeKalpeofu4i31NWeHmyWmmskGKM6ZnCQ8')}" placeholder="ID da planilha Google"><label for="oauth-id">OAuth Client ID</label><input id="oauth-id" value="${esc(c.clientId||'360932454438-6d7edojhhijcadgdn6375b4kuhcvoslr.apps.googleusercontent.com')}" placeholder="Cliente OAuth do Google"><p class="hint">O token de acesso fica somente em memória nesta sessão. Nunca informe Client Secret ou senha Google.</p><button class="solid-button" data-action="save-config">Salvar configuração</button><button class="solid-button" data-action="google-connect">${signed?'Testar acesso novamente':'Entrar com Google e testar planilha'}</button>${signed?`<p class="hint">Conta autorizada: ${esc(state.googleUser||'Conta Google')} · acesso temporário nesta sessão.</p>`:''}<button class="plain-button" data-action="google-disconnect">Desconectar nesta sessão</button><button class="plain-button" data-action="clear-config">Limpar configuração</button><p class="hint" id="connection-status" aria-live="polite">Aguardando autorização. O teste fará somente uma leitura de algumas linhas da aba Escala.</p></section></main>`;
 }
 function songs(){
   const rows=sorted('louvores').filter(x=>x.data>=today());
@@ -228,6 +233,35 @@ function render(){
   }
   update();
 }
+async function connectGoogle(){
+  const spreadsheetId=$('#sheet-id')?.value.trim();
+  const clientId=$('#oauth-id')?.value.trim();
+  if(!spreadsheetId||!clientId){notice('Informe o ID da planilha e o OAuth Client ID.');return;}
+  state.config={spreadsheetId,clientId};saveConfig(state.config);
+  if(!window.google?.accounts?.oauth2){notice('Biblioteca de login Google não carregou. Atualize a página e tente novamente.');return;}
+  const button=$('[data-action="google-connect"]');
+  if(button){button.disabled=true;button.textContent='Aguardando autorização Google…';}
+  const tokenClient=window.google.accounts.oauth2.initTokenClient({
+    client_id:clientId,
+    scope:'https://www.googleapis.com/auth/spreadsheets openid email profile',
+    callback:async response=>{
+      if(response.error){notice('Autorização Google não concluída: '+response.error);return;}
+      state.accessToken=response.access_token;
+      try{
+        const profileResponse=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+state.accessToken}});
+        if(profileResponse.ok){const profile=await profileResponse.json();state.googleUser=profile.email||profile.name||'Conta Google';}
+        const result=await readSheet(state.accessToken,spreadsheetId,'Escala!A1:D5');
+        render();
+        notice('Acesso confirmado! A aba Escala foi lida ('+(result.values?.length||0)+' linha(s)).');
+      }catch(error){
+        state.accessToken=null;state.googleUser=null;render();
+        notice('Não foi possível ler a aba Escala: '+(error.message||'verifique o acesso à planilha e as permissões.'));
+      }
+    }
+  });
+  state.googleTokenClient=tokenClient;
+  tokenClient.requestAccessToken({prompt:'consent'});
+}
 function seedDemo(){state.data=structuredClone(demo);render();}
 function loadLive(){
   render();
@@ -260,7 +294,9 @@ document.addEventListener('click',e=>{
   if(action==='close-menu'){state.menuOpen=false;render();}
   if(action==='notifications'){notice('A central de notificações será conectada aos avisos da equipe.');}
   if(action==='save-config'){state.config={spreadsheetId:$('#sheet-id')?.value.trim(),clientId:$('#oauth-id')?.value.trim()};saveConfig(state.config);notice('Configuração salva neste dispositivo.');}
-  if(action==='clear-config'){clearConfig();state.config=loadConfig();render();}
+  if(action==='google-connect'){connectGoogle();}
+  if(action==='google-disconnect'){state.accessToken=null;state.googleUser=null;state.googleTokenClient=null;render();notice('Sessão Google desconectada neste dispositivo.');}
+  if(action==='clear-config'){clearConfig();state.config=loadConfig();state.accessToken=null;state.googleUser=null;render();}
 });
 document.addEventListener('change',e=>{if(e.target.id==='theme-select'){state.theme=e.target.value;render();}});
 window.addEventListener('error',e=>{const root=$('#app');if(root&&!root.querySelector('.fatal-error'))root.insertAdjacentHTML('beforeend','<div class="fatal-error">Não foi possível carregar um componente. Atualize a página para tentar novamente.</div>');});
