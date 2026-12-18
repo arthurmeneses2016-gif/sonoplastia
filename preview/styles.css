@@ -62,3 +62,16 @@ svg{width:20px;height:20px;display:block}.topbar{height:76px;position:sticky;top
 @keyframes gear-counter{from{transform:rotate(50deg)}to{transform:rotate(0)}}
 @media(max-width:430px){.bottom-nav{height:58px;width:calc(100% - 40px)}.nav-item{height:52px}.nav-icon{width:36px;height:36px;flex-basis:36px}.nav-label{font-size:6.5px}}
 @media(prefers-reduced-motion:reduce){.nav-item.active .nav-icon *,.nav-item.active .nav-icon{animation:none!important;transition:none!important}}
+
+
+/* Experiência edge-to-edge: conteúdo contínuo, sem cabeçalho tradicional. */
+html,body{width:100%;min-height:100%;overscroll-behavior-y:contain}
+body{min-height:100svh;min-height:100dvh}
+.app-shell{width:100%;max-width:none;min-height:100svh;min-height:100dvh;margin:0;padding-top:env(safe-area-inset-top);padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+.page{width:100%;max-width:none;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:36px}
+.home-page,.inner-page{padding-top:calc(16px + env(safe-area-inset-top))}
+.bottom-nav{bottom:calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--nav-bg) 94%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-color:color-mix(in srgb,var(--border) 72%,transparent)}
+.toast{bottom:calc(82px + env(safe-area-inset-bottom))}
+.fatal-error{bottom:calc(90px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.page{padding-left:clamp(24px,5vw,72px);padding-right:clamp(24px,5vw,72px)}.home-page,.inner-page{padding-top:22px}}
+@media(max-width:430px){.page{padding-left:16px;padding-right:16px}.home-page,.inner-page{padding-top:calc(12px + env(safe-area-inset-top))}}
