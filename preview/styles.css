@@ -36,8 +36,8 @@ svg{width:20px;height:20px;display:block}.topbar{height:76px;position:sticky;top
 .nav-icon svg{width:23px;height:23px}
 .nav-label{display:block;font-size:7px;line-height:9px;font-weight:750;letter-spacing:-.1px;color:var(--muted);white-space:nowrap}
 .nav-item.active .nav-label{color:var(--text)}
-.nav-item.active .nav-icon-inicio .sono-logo-icon{filter:grayscale(1) brightness(0) invert(1)}
-.sono-logo-icon{width:25px;height:25px;object-fit:contain;border-radius:6px;transition:transform 380ms ease,opacity 300ms ease}
+
+.sono-logo-icon{width:23px!important;height:23px!important;display:block;flex:0 0 23px;overflow:visible;transition:transform 380ms ease,opacity 300ms ease}
 .calendar-icon{position:relative;width:24px;height:24px;display:grid;place-items:center}
 .calendar-icon svg{position:absolute;inset:0;width:24px;height:24px}
 .calendar-icon b{position:relative;top:3px;font-size:8px;line-height:1;font-weight:850;letter-spacing:-.3px}
