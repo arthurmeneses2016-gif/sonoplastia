@@ -1,15 +1,15 @@
 {
   "id": "./",
-  "name": "IASD Santo Agostinho · Central de Sonoplastia",
+  "name": "Central de Sonoplastia",
   "short_name": "Sonoplastia",
-  "description": "Central independente de Sonoplastia da IASD Santo Agostinho.",
+  "description": "Central independente de Sonoplastia.",
   "lang": "pt-BR",
   "start_url": "./?demo=1",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#08090b",
+  "theme_color": "#08090b",
   "icons": [
     {
       "src": "../icons/sonoplastia-icone-v2.png",
