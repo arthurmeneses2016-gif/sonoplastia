@@ -1,13 +1,11 @@
-# Prévia isolada — Central de Sonoplastia V2
+# Prévia independente — Central de Sonoplastia
 
-Esta pasta é uma aplicação PWA independente para teste. O endereço `/preview/` é separado da aplicação atual na raiz do repositório.
+Esta versão é uma PWA estática hospedada no GitHub Pages. A pasta raiz do repositório e o aplicativo atualmente publicado foram preservados.
 
-- Não utiliza iframe.
-- Não chama Google Apps Script.
-- O modo `?demo=1` usa dados fictícios e não grava no Firebase.
-- O modo real utiliza Firebase Authentication e coleções próprias `sonoplastia_v2_*`.
-- Os ícones reutilizam imagens estáticas já existentes na pasta `/icons` da raiz.
+- Sem iframe e sem chamada ao Google Apps Script.
+- Sem Firebase ou Firestore.
+- A prévia `?demo=1` utiliza dados fictícios somente para avaliação visual.
+- Preferências de tema (sistema/claro/escuro) e cor principal são locais e personalizáveis.
+- O adaptador inicial da Google Sheets API está em `src/sheets.js`; OAuth, ID da planilha e mapeamento real de colunas ainda precisam ser configurados antes de habilitar dados reais.
 
-Para testar agora, abra `/preview/?demo=1`. Para autenticação e dados reais, precisam ser concluídas a configuração das regras Firestore e a migração única descritas em `README.md` e `MIGRACAO_DADOS.md`.
-
-A pasta raiz e o seu `index.html` original não foram substituídos.
+Abra `/preview/?demo=1` para visualizar. Não use dados fictícios como dados oficiais.
