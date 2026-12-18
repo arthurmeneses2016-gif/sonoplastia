@@ -81,20 +81,20 @@ function topbar(){
   </header>`;
 }
 function navIcon(id,active){
-  const shapes={
-    inicio: active ? '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1Z"/>' : '<path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-7h6v7"/>',
-    escalas: active ? '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4m8-4v4M3 9h18M8 13h3m-3 4h8"/>' : '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4m8-4v4M3 9h18m-13 4h2m3 0h2m-7 4h2m3 0h2"/>',
-    anuncios: active ? '<path d="M3 11v2a2 2 0 0 0 2 2h2l9 5V4l-9 5H5a2 2 0 0 0-2 2Z"/><path d="m7 15 2 6h4l-2-5m9-5h2"/>' : '<path d="M3 11v2a2 2 0 0 0 2 2h2l9 5V4l-9 5H5a2 2 0 0 0-2 2Z"/><path d="m7 15 2 6h4l-2-5m9-5h2"/>',
-    membros: active ? '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2Z"/><circle cx="10" cy="7" r="4"/><path d="M20 8v6m-3-3h6"/>' : '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 8v6m-3-3h6"/>',
-    administracao: active ? '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h8m-8 4h8m-8 4h5"/>' : '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h8m-8 4h8m-8 4h5"/>'
-  };
-  return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="'+(active?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(shapes[id]||shapes.inicio)+'</svg>';
+  if(id==='inicio') return '<img class="sono-logo-icon" src="../icons/sonoplastia.svg" alt="" aria-hidden="true">';
+  if(id==='escalas'){
+    const day=String(new Date().getDate()).padStart(2,'0');
+    return '<span class="calendar-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9h18"/></svg><b>'+day+'</b></span>';
+  }
+  if(id==='anuncios') return '<svg class="icon-megaphone" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5v3a2 2 0 0 0 2 2h2l10 5V3.5l-10 5H5a2 2 0 0 0-2 2Z"/><path d="m7 15.5 2 5h4l-2-5m9-4h2m-2-4 2-2m-2 10 2 2"/></svg>';
+  if(id==='membros') return '<span class="member-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M2.5 21v-2a6.5 6.5 0 0 1 13 0v2"/></svg><i>+</i></span>';
+  return '<span class="gear-icon"><svg class="gear-main" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10 2 .5 2.1a8 8 0 0 1 3 0L14 2l3 1.5-.8 2a8 8 0 0 1 2.1 2.1l2-.8 1.5 3-2.1.5a8 8 0 0 1 0 3l2.1.5-1.5 3-2-.8a8 8 0 0 1-2.1 2.1l.8 2-3 1.5-.5-2.1a8 8 0 0 1-3 0L10 21l-3-1.5.8-2a8 8 0 0 1-2.1-2.1l-2 .8-1.5-3 2.1-.5a8 8 0 0 1 0-3L2.2 9.2l1.5-3 2 .8a8 8 0 0 1 2.1-2.1l-.8-2Z"/><circle cx="12" cy="11.5" r="3"/></svg><svg class="gear-small" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m10 2 .5 2a7 7 0 0 1 2.5 0l.5-2 2.5 1.3-.8 1.8a7 7 0 0 1 1.7 1.7l1.8-.8 1.3 2.5-2 .5a7 7 0 0 1 0 2.5l2 .5-1.3 2.5-1.8-.8a7 7 0 0 1-1.7 1.7l.8 1.8-2.5 1.3-.5-2a7 7 0 0 1-2.5 0l-.5 2-2.5-1.3.8-1.8a7 7 0 0 1-1.7-1.7l-1.8.8L3.5 14l2-.5a7 7 0 0 1 0-2.5l-2-.5 1.3-2.5 1.8.8a7 7 0 0 1 1.7-1.7l-.8-1.8Z"/><circle cx="11.75" cy="12.25" r="2.5"/></svg></span>';
 }
 function nav(){
   const activeIndex=Math.max(0,navItems.findIndex(([id])=>id===state.tab));
   return `<nav class="bottom-nav" aria-label="Navegação principal" style="--nav-left:calc(${(activeIndex+0.5)*20}% - ${2*(activeIndex+0.5)+16}px)">
     <span class="nav-selection" aria-hidden="true"></span>
-    ${navItems.map(([id,,label])=>`<button type="button" class="nav-item ${state.tab===id?'active':''}" data-tab="${id}" aria-label="${label}" title="${label}" aria-current="${state.tab===id?'page':'false'}"><span class="nav-icon">${navIcon(id,state.tab===id)}</span></button>`).join('')}
+    ${navItems.map(([id,,label])=>`<button type="button" class="nav-item ${state.tab===id?'active':''}" data-tab="${id}" aria-label="${label}" title="${label}" aria-current="${state.tab===id?'page':'false'}"><span class="nav-icon nav-icon-${id}">${navIcon(id,state.tab===id)}</span><small class="nav-label">${label}</small></button>`).join('')}
   </nav>`;
 }
 function menu(){
