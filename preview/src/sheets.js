@@ -1,15 +1,41 @@
-// Google Sheets adapter — OAuth and verified column mapping are intentionally not activated yet.
-export async function readSheet(accessToken,spreadsheetId,range){
-  if(!accessToken||!spreadsheetId||!range)throw new Error('Faltam autorização, ID da planilha ou intervalo.');
-  const url='https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(spreadsheetId)+'/values/'+encodeURIComponent(range);
+// Google Sheets adapter — authenticated read-only loading for the Sonoplastia preview.
+const API='https://sheets.googleapis.com/v4/spreadsheets/';
+async function api(url,accessToken){
   const response=await fetch(url,{headers:{Authorization:'Bearer '+accessToken}});
   if(!response.ok)throw new Error('Google Sheets API: '+response.status+' '+await response.text());
   return response.json();
 }
-export async function writeSheet(accessToken,spreadsheetId,range,values){
+export async function getSpreadsheet(accessToken,spreadsheetId){
+  if(!accessToken||!spreadsheetId)throw new Error('Faltam autorização ou ID da planilha.');
+  return api(API+encodeURIComponent(spreadsheetId)+'?fields=properties(title),sheets(properties(title,gridProperties(rowCount,columnCount)))',accessToken);
+}
+export async function readSheet(accessToken,spreadsheetId,range){
   if(!accessToken||!spreadsheetId||!range)throw new Error('Faltam autorização, ID da planilha ou intervalo.');
-  const url='https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(spreadsheetId)+'/values/'+encodeURIComponent(range)+'?valueInputOption=USER_ENTERED';
-  const response=await fetch(url,{method:'PUT',headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body:JSON.stringify({values})});
-  if(!response.ok)throw new Error('Google Sheets API: '+response.status+' '+await response.text());
-  return response.json();
+  return api(API+encodeURIComponent(spreadsheetId)+'/values/'+encodeURIComponent(range),accessToken);
+}
+export async function readAllSheets(accessToken,spreadsheetId){
+  const meta=await getSpreadsheet(accessToken,spreadsheetId);
+  const tabs=meta.sheets||[];
+  const normalized=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const wanted={
+    escala:['escala'],
+    cadastro:['cadastro'],
+    anuncios:['anuncios'],
+    escalaLouvor:['escalalouvor'],
+    louvoresIndividuais:['louvoresindividuais'],
+    links:['links'],
+    acoes:['acoesrapidas'],
+    playlists:['playlistsyoutube']
+  };
+  const found={};
+  for(const [key,aliases] of Object.entries(wanted)){
+    const tab=tabs.find(x=>aliases.includes(normalized(x.properties?.title)));
+    if(tab){
+      const title=tab.properties.title;
+      const safeTitle="'"+title.replace(/'/g,"''")+"'";
+      const result=await readSheet(accessToken,spreadsheetId,safeTitle+'!A:Z');
+      found[key]={title,values:result.values||[]};
+    }
+  }
+  return {title:meta.properties?.title||'',tabs:found,availableTabs:tabs.map(x=>x.properties?.title).filter(Boolean)};
 }
