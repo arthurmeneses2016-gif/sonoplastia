@@ -82,7 +82,7 @@ function topbar(){
   </header>`;
 }
 function navIcon(id,active){
-  if(id==='inicio') return '<img class="sono-logo-icon" src="../icons/sonoplastia.svg" alt="" aria-hidden="true">';
+  if(id==='inicio') return '<svg class="sono-logo-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.4"/><path d="M4 16.8h16M7.3 6.2v7.1M10.4 6.2v7.1M13.6 6.2v7.1M16.7 6.2v7.1"/><path d="M6.4 9.2h1.8m.9-1.7h1.8m.9 2.8h1.8m.9 1.7h1.8"/><circle cx="7.3" cy="19" r=".55" fill="currentColor" stroke="none"/><circle cx="10.4" cy="19" r=".55" fill="currentColor" stroke="none"/><circle cx="13.6" cy="19" r=".55" fill="currentColor" stroke="none"/><circle cx="16.7" cy="19" r=".55" fill="currentColor" stroke="none"/></svg>';
   if(id==='escalas'){
     const day=String(new Date().getDate()).padStart(2,'0');
     return '<span class="calendar-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9h18"/></svg><b>'+day+'</b></span>';
