@@ -78,8 +78,22 @@ function topbar(){
     <button class="top-action menu-trigger" data-action="menu" aria-label="Abrir menu">${icon(state.menuOpen?'close':'menu')}</button>
   </header>`;
 }
+function navIcon(id,active){
+  const shapes={
+    inicio: active ? '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1Z"/>' : '<path d="m3 10 9-7 9 7M5 9v11h14V9M9 20v-7h6v7"/>',
+    escalas: active ? '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4m8-4v4M3 9h18M8 13h3m-3 4h8"/>' : '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4m8-4v4M3 9h18m-13 4h2m3 0h2m-7 4h2m3 0h2"/>',
+    anuncios: active ? '<path d="M3 11v2a2 2 0 0 0 2 2h2l9 5V4l-9 5H5a2 2 0 0 0-2 2Z"/><path d="m7 15 2 6h4l-2-5m9-5h2"/>' : '<path d="M3 11v2a2 2 0 0 0 2 2h2l9 5V4l-9 5H5a2 2 0 0 0-2 2Z"/><path d="m7 15 2 6h4l-2-5m9-5h2"/>',
+    membros: active ? '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2Z"/><circle cx="10" cy="7" r="4"/><path d="M20 8v6m-3-3h6"/>' : '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 8v6m-3-3h6"/>',
+    administracao: active ? '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h8m-8 4h8m-8 4h5"/>' : '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h8m-8 4h8m-8 4h5"/>'
+  };
+  return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="'+(active?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(shapes[id]||shapes.inicio)+'</svg>';
+}
 function nav(){
-  return `<nav class="bottom-nav" aria-label="Navegação principal">${navItems.map(([id,ic,label])=>`<button class="nav-item ${state.tab===id?'active':''}" data-tab="${id}" aria-current="${state.tab===id?'page':'false'}"><span class="nav-indicator"><span class="nav-glyph">${ic}</span></span><small>${label}</small></button>`).join('')}</nav>`;
+  const activeIndex=Math.max(0,navItems.findIndex(([id])=>id===state.tab));
+  return `<nav class="bottom-nav" aria-label="Navegação principal" style="--nav-index:${activeIndex}">
+    <span class="nav-selection" aria-hidden="true"></span>
+    ${navItems.map(([id,,label])=>`<button type="button" class="nav-item ${state.tab===id?'active':''}" data-tab="${id}" aria-label="${label}" title="${label}" aria-current="${state.tab===id?'page':'false'}"><span class="nav-icon">${navIcon(id,state.tab===id)}</span></button>`).join('')}
+  </nav>`;
 }
 function menu(){
   if(!state.menuOpen)return '';
