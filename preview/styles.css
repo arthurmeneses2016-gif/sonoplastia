@@ -27,3 +27,38 @@ svg{width:20px;height:20px;display:block}.topbar{height:76px;position:sticky;top
 .page.page-enter{animation:page-fallback-in 300ms cubic-bezier(.4,0,.2,1) both}
 @keyframes page-fallback-in{from{opacity:0;transform:translateX(calc(var(--page-direction,1)*12px))}to{opacity:1;transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){::view-transition-group(page-content),::view-transition-old(page-content),::view-transition-new(page-content),.page.page-enter{animation-duration:1ms!important;transition-duration:1ms!important}}
+
+/* Ícones exclusivos e animações por destino */
+.bottom-nav{height:58px;padding:3px 5px}
+.nav-selection{top:3px;width:38px;height:38px;left:var(--nav-left)}
+.nav-item{height:52px;display:flex;flex-direction:column;justify-content:center;gap:1px;border-radius:16px}
+.nav-icon{width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px}
+.nav-icon svg{width:23px;height:23px}
+.nav-label{display:block;font-size:7px;line-height:9px;font-weight:750;letter-spacing:-.1px;color:var(--muted);white-space:nowrap}
+.nav-item.active .nav-label{color:var(--text)}
+.nav-item.active .nav-icon-inicio .sono-logo-icon{filter:grayscale(1) brightness(0) invert(1)}
+.sono-logo-icon{width:25px;height:25px;object-fit:contain;border-radius:6px;transition:transform 380ms ease,opacity 300ms ease}
+.calendar-icon{position:relative;width:24px;height:24px;display:grid;place-items:center}
+.calendar-icon svg{position:absolute;inset:0;width:24px;height:24px}
+.calendar-icon b{position:relative;top:3px;font-size:8px;line-height:1;font-weight:850;letter-spacing:-.3px}
+.member-icon{position:relative;width:25px;height:25px;display:block}
+.member-icon svg{width:25px;height:25px}
+.member-icon i{position:absolute;right:-3px;bottom:0;width:11px;height:11px;display:grid;place-items:center;border:1.5px solid var(--nav-bg);border-radius:50%;background:var(--muted);color:var(--bg);font-size:10px;font-style:normal;font-weight:900;line-height:1;transition:transform 380ms cubic-bezier(.2,.8,.2,1),background 220ms ease}
+.nav-item.active .member-icon i{transform:scale(1.18);background:var(--text);color:var(--bg)}
+.gear-icon{position:relative;width:26px;height:26px;display:block}
+.gear-main{position:absolute;left:0;top:0;width:23px!important;height:23px!important}
+.gear-small{position:absolute;right:-1px;bottom:-1px;width:13px!important;height:13px!important;background:var(--nav-bg);border-radius:50%}
+.nav-item.active .nav-icon-inicio .sono-logo-icon{animation:logo-pop 420ms ease both}
+.nav-item.active .nav-icon-escalas .calendar-icon{animation:calendar-pop 420ms ease both}
+.nav-item.active .nav-icon-anuncios .icon-megaphone{animation:megaphone-call 460ms ease both;transform-origin:25% 70%}
+.nav-item.active .nav-icon-membros .member-icon i{animation:plus-appear 420ms cubic-bezier(.2,.8,.2,1) both}
+.nav-item.active .nav-icon-administracao .gear-main{animation:gear-turn 480ms ease-in-out both;transform-origin:50% 50%}
+.nav-item.active .nav-icon-administracao .gear-small{animation:gear-counter 480ms ease-in-out both;transform-origin:50% 50%}
+@keyframes logo-pop{0%{transform:scale(.88);opacity:.65}60%{transform:scale(1.1);opacity:1}100%{transform:scale(1)}}
+@keyframes calendar-pop{0%{transform:scale(.86)}65%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes megaphone-call{0%{transform:rotate(0)}25%{transform:rotate(-9deg)}55%{transform:rotate(6deg)}100%{transform:rotate(0)}}
+@keyframes plus-appear{0%{transform:scale(.3) rotate(-35deg);opacity:0}70%{transform:scale(1.2) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes gear-turn{from{transform:rotate(-35deg)}to{transform:rotate(0)}}
+@keyframes gear-counter{from{transform:rotate(50deg)}to{transform:rotate(0)}}
+@media(max-width:430px){.bottom-nav{height:58px;width:calc(100% - 40px)}.nav-item{height:52px}.nav-icon{width:36px;height:36px;flex-basis:36px}.nav-label{font-size:6.5px}}
+@media(prefers-reduced-motion:reduce){.nav-item.active .nav-icon *,.nav-item.active .nav-icon{animation:none!important;transition:none!important}}
