@@ -151,8 +151,8 @@ function home(){
 }
 function scales(){
   const rows=sorted('escalas').filter(x=>x.data>=today());
-  return `<main class="page inner-page"><p class="eyebrow">ORGANIZAÇÃO DA EQUIPE</p><h1>Escalas</h1><p class="lead">Consulte os próximos compromissos e a composição das equipes.</p>
-    <div class="list-toolbar"><span>${rows.length} compromisso(s) futuro(s)</span><span class="status-dot">Atualização demonstrativa</span></div>
+  return `<main class="page inner-page"><p class="eyebrow">ORGANIZAÇÃO DA EQUIPE</p><h1>Escalas</h1><p class="lead">Consulte os próximos compromissos e a composição das equipes.</p>${state.data.diagnostics?'<p class="hint">Fonte: planilha Google · '+esc((state.data.diagnostics.tabs||[]).join(', '))+'</p>':''}
+    <div class="list-toolbar"><span>${rows.length} compromisso(s) futuro(s)</span><span class="status-dot">${state.data.diagnostics?'Dados da planilha':'Aguardando planilha'}</span></div>
     ${rows.map(x=>`<article class="schedule-card"><div class="schedule-date"><b>${new Date(x.data+'T12:00:00').getDate()}</b><small>${new Date(x.data+'T12:00:00').toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}</small></div><div class="schedule-body"><small class="eyebrow">${esc(x.tipo||'SONOPLASTIA')}</small><h3>${fmt(x.data)}</h3><p>${esc((x.nomes||[]).join(' · ')||'Equipe a confirmar')}</p>${x.observacoes?`<small>${esc(x.observacoes)}</small>`:''}</div></article>`).join('')||empty('Nenhuma escala futura encontrada.')}
   </main>`;
 }
@@ -265,14 +265,14 @@ async function connectGoogle(){
 }
 function seedDemo(){state.data=structuredClone(demo);render();}
 function normHeader(value){
-  return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 }
 function parseDate(value){
   if(value instanceof Date)return value.toISOString().slice(0,10);
   const s=String(value||'').trim();
-  let m=s.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/);
+  let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
   if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
-  m=s.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);
   return m?m[1]+'-'+m[2]+'-'+m[3]:'';
 }
 function rowsFrom(tab){
