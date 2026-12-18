@@ -1,5 +1,5 @@
 import { loadConfig, saveConfig, clearConfig } from './config.js';
-import { readSheet } from './sheets.js';
+import { readSheet, readAllSheets } from './sheets.js';
 
 const $ = (s, root=document) => root.querySelector(s);
 const state = {
@@ -250,9 +250,10 @@ async function connectGoogle(){
       try{
         const profileResponse=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+state.accessToken}});
         if(profileResponse.ok){const profile=await profileResponse.json();state.googleUser=profile.email||profile.name||'Conta Google';}
-        const result=await readSheet(state.accessToken,spreadsheetId,'Escala!A1:D5');
+        const payload=await readAllSheets(state.accessToken,spreadsheetId);
+        state.data=mapSheetData(payload);
         render();
-        notice('Acesso confirmado! A aba Escala foi lida ('+(result.values?.length||0)+' linha(s)).');
+        notice('Conexão confirmada. Dados carregados de '+Object.keys(payload.tabs||{}).filter(k=>payload.tabs[k]).length+' abas da planilha.');
       }catch(error){
         state.accessToken=null;state.googleUser=null;render();
         notice('Não foi possível ler a aba Escala: '+(error.message||'verifique o acesso à planilha e as permissões.'));
@@ -263,9 +264,99 @@ async function connectGoogle(){
   tokenClient.requestAccessToken({prompt:'consent'});
 }
 function seedDemo(){state.data=structuredClone(demo);render();}
-function loadLive(){
+function normHeader(value){
+  return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+}
+function parseDate(value){
+  if(value instanceof Date)return value.toISOString().slice(0,10);
+  const s=String(value||'').trim();
+  let m=s.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/);
+  if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  m=s.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);
+  return m?m[1]+'-'+m[2]+'-'+m[3]:'';
+}
+function rowsFrom(tab){
+  if(!tab?.values?.length)return [];
+  const headers=tab.values[0].map(normHeader);
+  return tab.values.slice(1).filter(row=>row.some(v=>String(v??'').trim()!=='')).map(row=>{
+    const obj={};
+    headers.forEach((h,i)=>{if(h)obj[h]=row[i]??'';});
+    return obj;
+  });
+}
+function pick(row,...keys){
+  for(const key of keys){const value=row[normHeader(key)];if(value!==undefined&&String(value).trim()!=='')return value;}
+  return '';
+}
+function mapSheetData(payload){
+  const t=payload.tabs||{};
+  const escala=rowsFrom(t.escala);
+  const cadastro=rowsFrom(t.cadastro);
+  const anuncios=rowsFrom(t.anuncios);
+  const louvor=rowsFrom(t.escalaLouvor);
+  const individuais=rowsFrom(t.louvoresIndividuais);
+  const links=rowsFrom(t.links);
+  const acoes=rowsFrom(t.acoes);
+  const playlists=rowsFrom(t.playlists);
+  const byDate=new Map();
+  escala.forEach((r,i)=>{
+    const data=parseDate(pick(r,'Data do culto','Data'));
+    if(!data)return;
+    if(!byDate.has(data))byDate.set(data,{id:'escala-'+data,data,tipo:'Sonoplastia',nomes:[],observacoes:''});
+    const nome=pick(r,'Nome');
+    if(nome&&!byDate.get(data).nomes.includes(String(nome)))byDate.get(data).nomes.push(String(nome));
+  });
+  const cultos=[...byDate.values()].map(x=>({id:'culto-'+x.data,data:x.data,titulo:'Programação de Sonoplastia',horario:'',descricao:'Escala da equipe'}));
+  const members=cadastro.filter(r=>normHeader(pick(r,'Ministério','Ministerio'))==='sonoplastia').map((r,i)=>({
+    id:String(pick(r,'ID')||'membro-'+i),nome:String(pick(r,'Nome')),ministerio:'Sonoplastia',foto:String(pick(r,'Foto')||'')
+  })).filter(x=>x.nome);
+  const ads=anuncios.map((r,i)=>({
+    id:'anuncio-'+i,data:parseDate(pick(r,'Data')),titulo:String(pick(r,'Titulo','Título')||'Aviso'),
+    descricao:String(pick(r,'Descrição','Descricao')||''),imagem:String(pick(r,'Imagem')||''),video:String(pick(r,'Vídeo','Video')||''),ativo:true
+  })).filter(x=>x.titulo||x.descricao);
+  const songMap=new Map();
+  individuais.forEach((r,i)=>{
+    const data=parseDate(pick(r,'Data'));if(!data)return;
+    if(!songMap.has(data))songMap.set(data,{id:'louvores-'+data,data,musicas:[],faixas:[],observacoes:''});
+    const target=songMap.get(data);
+    target.faixas.push({ordem:Number(pick(r,'Ordem'))||i+1,nome:String(pick(r,'Louvor')),link:String(pick(r,'Link individual','Link')||''),videoId:String(pick(r,'Video ID')||'')});
+  });
+  songMap.forEach(x=>{x.faixas.sort((a,b)=>a.ordem-b.ordem);x.musicas=x.faixas.map(f=>f.nome).filter(Boolean);});
+  louvor.forEach((r,i)=>{
+    const data=parseDate(pick(r,'Data'));if(!data)return;
+    if(!songMap.has(data))songMap.set(data,{id:'louvor-escala-'+i,data,musicas:[],faixas:[],observacoes:''});
+    const target=songMap.get(data);
+    const raw=pick(r,'Louvores','Escala Louvor','Louvor Especial');
+    if(raw&&!target.musicas.length)target.musicas=String(raw).split(/[\\n,;]+/).map(x=>x.trim()).filter(Boolean);
+    const special=pick(r,'Louvor Especial');if(special)target.observacoes='Louvor especial: '+special;
+  });
+  const linkRows=links.map((r,i)=>({
+    id:'link-'+i,titulo:String(pick(r,'Informativo','Provai e vede','Ofertório','Playlist','Slides')||'Material'),
+    descricao:Object.entries(r).filter(([k,v])=>v&&/informativo|provai|ofertorio|playlist|slides/.test(k)).map(([k,v])=>k+': '+v).join(' · '),
+    url:String(pick(r,'Playlist','Slides','Informativo','Provai e vede','Ofertório')||'')
+  }));
+  const actionRows=acoes.filter(r=>!/^nao|false|0$/i.test(String(pick(r,'Mostrar')))).map((r,i)=>({
+    id:'acao-'+i,titulo:String(pick(r,'Ação','Acao')||'Ação rápida'),nome:String(pick(r,'Nome')||''),url:String(pick(r,'Link')||''),dia:String(pick(r,'Dia')||''),descricao:String(pick(r,'Link')||'')
+  }));
+  const playlistRows=playlists.map((r,i)=>({id:'playlist-'+i,titulo:'Playlist',data:parseDate(pick(r,'Data')),url:String(pick(r,'Link da playlist')||''),situacao:String(pick(r,'Situação','Situacao')||''),descricao:String(pick(r,'Situação','Situacao')||'')}));
+  return {
+    cultos,escalas:[...byDate.values()],anuncios:ads,membros:members,
+    louvores:[...songMap.values()].sort((a,b)=>a.data.localeCompare(b.data)),
+    links:linkRows.filter(x=>x.url||x.descricao),acoes:actionRows,playlists:playlistRows,
+    diagnostics:{spreadsheet:payload.title,tabs:payload.availableTabs,loaded:Object.keys(t).filter(k=>t[k])}
+  };
+}
+async function loadLive(){
   render();
-  if(!state.config.spreadsheetId||!state.config.clientId)state.notice='Prévia visual: os dados apresentados são fictícios.';
+  if(!state.config.spreadsheetId||!state.config.clientId){notice('Configure e autorize sua conta Google para carregar os dados reais.');return;}
+  if(!state.accessToken){notice('Entre com Google na tela Conexão com planilha para carregar os dados reais.');return;}
+  try{
+    const payload=await readAllSheets(state.accessToken,state.config.spreadsheetId);
+    state.data=mapSheetData(payload);
+    state.data.diagnostics=payload.availableTabs;
+    render();
+    notice('Dados reais carregados da planilha: '+Object.keys(payload.tabs||{}).filter(k=>payload.tabs[k]).length+' abas localizadas.');
+  }catch(error){notice('Falha ao carregar dados da planilha: '+(error.message||'erro desconhecido'));}
 }
 document.addEventListener('click',e=>{
   const tab=e.target.closest('[data-tab]');
