@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090812">
-  <meta name="description" content="Central independente de Sonoplastia da IASD Santo Agostinho.">
+  <meta name="theme-color" content="#08090b">
+  <meta name="description" content="Central independente de Sonoplastia.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,26 +13,28 @@
   <link rel="icon" type="image/png" sizes="192x192" href="../icons/sonoplastia-icone-v2.png">
   <link rel="apple-touch-icon" href="../icons/sonoplastia-icone-v2.png">
   <link rel="stylesheet" href="./styles.css">
-  <style>
-    .boot-screen{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;gap:12px;background:#090812;color:#f3f6fc;z-index:100;padding:24px;text-align:center}
-    .boot-screen small{color:#b5c2d3;font-size:11px;letter-spacing:.5px}
-    .boot-mark{width:66px;height:66px;display:grid;place-items:center;border-radius:21px;background:linear-gradient(145deg,#29204d,#151321);border:1px solid #8b7cff66;color:#c4bbff;box-shadow:0 12px 30px #0007;font-size:30px}
-    .boot-loader{height:3px;width:100px;border-radius:9px;background:linear-gradient(90deg,#6654d9,#b8aeff);animation:bootpulse 1.2s ease-in-out infinite alternate}
-    @keyframes bootpulse{from{opacity:.35;transform:scaleX(.55)}to{opacity:1;transform:scaleX(1)}}
-    @media(prefers-reduced-motion:reduce){.boot-loader{animation:none}}
-  </style>
-  <title>Central de Sonoplastia · IASD Santo Agostinho</title>
+  <title>Central de Sonoplastia</title>
 </head>
 <body>
   <div id="app" class="app-shell">
-    <div class="boot-screen" id="boot-screen">
-      <div class="boot-mark"><span class="brand-glyph">♫</span></div>
-      <strong>Central de Sonoplastia</strong>
-      <small>IASD Santo Agostinho</small>
-      <span class="boot-loader"></span>
-    </div>
+    <div class="boot-screen" id="boot-screen"><strong>Central de Sonoplastia</strong><span>Preparando sua central…</span></div>
   </div>
   <noscript>Ative o JavaScript para utilizar a Central de Sonoplastia.</noscript>
   <script type="module" src="./src/app.js"></script>
+  <script>
+    window.addEventListener('load', function () {
+      window.setTimeout(function () {
+        var boot = document.getElementById('boot-screen');
+        if (boot && document.getElementById('app').children.length === 1) {
+          boot.innerHTML = '<strong>Não foi possível iniciar a Central</strong><span>Atualize a página. Se o problema continuar, avise a equipe.</span>';
+        }
+      }, 5000);
+    });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./service-worker.js').catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>
