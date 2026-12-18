@@ -235,7 +235,7 @@ document.addEventListener('click',e=>{
   if(tab){
     const nextTab=tab.dataset.tab;
     if(nextTab!==state.tab){
-      state.scrollPositions[state.tab]=window.scrollY;
+      state.scrollPositions[state.tab]=$('#app .page')?.scrollTop||0;
       const fromIndex=Math.max(0,navItems.findIndex(([id])=>id===state.tab));
       const toIndex=Math.max(0,navItems.findIndex(([id])=>id===nextTab));
       state.transitionDirection=toIndex>=fromIndex?1:-1;
@@ -243,7 +243,7 @@ document.addEventListener('click',e=>{
       try{history.pushState({sonoTab:nextTab},'',location.href);}catch(error){}
       state.tab=nextTab;
       render();
-      requestAnimationFrame(()=>window.scrollTo({top:state.scrollPositions[nextTab]||0,behavior:'instant'}));
+      requestAnimationFrame(()=>{const page=$('#app .page');if(page)page.scrollTop=state.scrollPositions[nextTab]||0;});
       return;
     }
     state.menuOpen=false;
@@ -261,13 +261,19 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.id==='theme-select'){state.theme=e.target.value;render();}});
 window.addEventListener('error',e=>{const root=$('#app');if(root&&!root.querySelector('.fatal-error'))root.insertAdjacentHTML('beforeend','<div class="fatal-error">Não foi possível carregar um componente. Atualize a página para tentar novamente.</div>');});
+// Bloqueia gestos de zoom do navegador sem interferir em campos ou rolagem vertical.
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('img,svg,.nav-icon'))e.preventDefault();});
 if(demoMode())seedDemo();else loadLive();
 
 if(!history.state?.sonoTab){history.replaceState({...history.state,sonoTab:state.tab},'',location.href);}
 window.addEventListener('popstate',event=>{
   const nextTab=event.state?.sonoTab || 'inicio';
   if(titles[nextTab]){
-    state.scrollPositions[state.tab]=window.scrollY;
+    state.scrollPositions[state.tab]=$('#app .page')?.scrollTop||0;
     const fromIndex=Math.max(0,navItems.findIndex(([id])=>id===state.tab));
     const toIndex=Math.max(0,navItems.findIndex(([id])=>id===nextTab));
     state.transitionDirection=toIndex>=fromIndex?1:-1;
@@ -275,6 +281,6 @@ window.addEventListener('popstate',event=>{
     state.tab=nextTab;
     state.menuOpen=false;
     render();
-    requestAnimationFrame(()=>window.scrollTo({top:state.scrollPositions[nextTab]||0,behavior:'instant'}));
+    requestAnimationFrame(()=>{const page=$('#app .page');if(page)page.scrollTop=state.scrollPositions[nextTab]||0;});
   }
 });
