@@ -1,42 +1,214 @@
 import { loadConfig, saveConfig, clearConfig } from './config.js';
-import { readSheet, writeSheet } from './sheets.js';
 
-const $ = (s,root=document)=>root.querySelector(s);
-const state={tab:'inicio',theme:localStorage.getItem('sono-theme-mode')||'system',accent:localStorage.getItem('sono-accent')||'#6654D9',data:{cultos:[],escalas:[],anuncios:[],louvores:[],links:[],acoes:[],membros:[]},busy:false,notice:'',config:loadConfig()};
-const palettes=[['Roxo moderno','#6654D9'],['Azul clássico','#303AA5'],['Azul petróleo','#075B70'],['Verde','#24734A'],['Vinho','#8A3152'],['Rosa','#D94F8A'],['Grafite','#343A40'],['Dourado','#9A7028']];
-const demo={
-cultos:[{id:'c1',data:'2026-12-19',titulo:'Culto de Sábado',horario:'09:00',descricao:'Programação semanal'},{id:'c2',data:'2026-12-23',titulo:'Culto de Oração',horario:'19:30',descricao:''}],
-escalas:[{id:'e1',data:'2026-12-19',tipo:'Sonoplastia',nomes:['Milena','João Pedro'],observacoes:'Chegar com antecedência'}],
-anuncios:[{id:'a1',data:'2026-12-19',titulo:'Passagem de som',descricao:'Equipe reunida antes do culto.',ativo:true}],
-louvores:[{id:'l1',data:'2026-12-19',musicas:['Louvor de abertura','Louvor especial'],observacoes:''}],
-links:[],acoes:[],membros:[]
+const $ = (s, root=document) => root.querySelector(s);
+const state = {
+  tab: 'inicio',
+  theme: localStorage.getItem('sono-theme-mode') || 'system',
+  accent: localStorage.getItem('sono-accent') || '#17191c',
+  menuOpen: false,
+  notice: '',
+  config: loadConfig(),
+  data: { cultos: [], escalas: [], anuncios: [], louvores: [], links: [], acoes: [], membros: [] }
 };
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=d=>d?new Date(d+'T12:00:00').toLocaleDateString('pt-BR'):'Data não definida';
-const today=()=>new Date().toISOString().slice(0,10);
-function applyAppearance(){const root=document.documentElement;root.dataset.theme=state.theme;root.style.setProperty('--accent',state.accent);root.style.setProperty('--accent-soft',state.accent+'20');localStorage.setItem('sono-theme-mode',state.theme);localStorage.setItem('sono-accent',state.accent);}
-function notice(msg){state.notice=msg;render();setTimeout(()=>{state.notice='';render()},4500);}
-function demoMode(){return new URLSearchParams(location.search).get('demo')==='1';}
-function sorted(key){return [...state.data[key]].sort((a,b)=>String(a.data||'').localeCompare(String(b.data||'')));}
-function topbar(){return `<header class="welcome-bar"><div class="profile-mark">♬</div><div class="welcome-copy"><small>IASD SANTO AGOSTINHO</small><strong>Central de Sonoplastia</strong></div><span class="connection ${demoMode()?'demo':'pending'}">${demoMode()?'DEMONSTRAÇÃO':'INTEGRAÇÃO PENDENTE'}</span><button class="notification-btn" data-action="appearance" aria-label="Configurações de aparência">◐</button></header>`;}
-const navItems=[['inicio','⌂','Início'],['escalas','▦','Escalas'],['louvores','♫','Louvores'],['anuncios','◇','Avisos'],['mais','♙','Mais']];
-function nav(){return `<nav class="bottom-nav">${navItems.map(([id,ic,label])=>`<button data-tab="${id}" class="${state.tab===id?'active':''}"><span>${ic}</span><small>${label}</small></button>`).join('')}</nav>`;}
-function section(title,sub=''){return `<div class="section-head"><div><h2>${title}</h2><p>${sub}</p></div></div>`;}
-function card(title,meta,body=''){return `<article class="item-card"><strong>${esc(title)}</strong><small>${esc(meta)}</small>${body?`<p>${body}</p>`:''}</article>`;}
-function empty(msg){return `<div class="empty">${msg}</div>`;}
-function dateDay(d){if(!d)return '--';const dt=new Date(d+'T12:00:00');return String(dt.getDate()).padStart(2,'0');}
-function home(){const upcoming=sorted('cultos').filter(x=>x.data>=today()),next=upcoming[0],alerts=state.data.anuncios.filter(x=>x.ativo!==false),nextScale=sorted('escalas').find(x=>x.data>=today()),night=(new Date().getHours()>=18||new Date().getHours()<6),facade=night?'fachada-noite.jpg':'fachada-dia.jpg';return `<main class="page home-page"><section class="church-hero"><img class="facade-photo" src="https://raw.githubusercontent.com/arthurmeneses2016-gif/iasd-santoagostinho/main/assets/images/${facade}" alt="Fachada da IASD Santo Agostinho"><div class="facade-shade"></div><div class="hero-content"><span>NOSSA PRÓXIMA PROGRAMAÇÃO</span><h1>${esc(next?.titulo||'Programação em atualização')}</h1><p>▣ ${next?`${fmt(next.data)} · ${esc(next.horario||'Horário a confirmar')}`:'Consulte em breve'}</p><button class="hero-cta" data-tab="escalas">➜ &nbsp; Ver programação</button></div></section><section class="my-scales"><div class="section-head"><div><h2>Minhas escalas</h2><p>Seus próximos compromissos</p></div></div>${nextScale?`<article class="scale-highlight"><div class="scale-date"><b>${dateDay(nextScale.data)}</b></div><div class="scale-info"><strong>${esc(nextScale.tipo||'SONOPLASTIA').toUpperCase()}</strong><small>PRÓXIMO COMPROMISSO</small></div><span class="scale-index">01/01</span></article>`:empty('Nenhum compromisso futuro cadastrado.')}</section><section class="notice-section"><div class="section-head"><div><h2>Avisos e novidades</h2><p>Comunicados da equipe</p></div><button class="see-all" data-tab="anuncios">Ver todos</button></div>${alerts.slice(0,2).map(x=>card(x.titulo,fmt(x.data),esc(x.descricao))).join('')||empty('Nenhum aviso ativo.')}</section><section class="quick-access">${section('Acesso rápido','Recursos do ministério')}<div class="quick-grid"><button data-tab="escalas">▦<b>Escalas</b><small>Equipe e compromissos</small></button><button data-tab="louvores">♫<b>Louvores</b><small>Repertório dos cultos</small></button><button data-tab="anuncios">◇<b>Avisos</b><small>Comunicados e mídia</small></button><button data-tab="mais">•••<b>Outros módulos</b><small>Links, membros e ações</small></button></div></section><section class="activity-section">${section('Próximas atividades')}${upcoming.slice(0,3).map(x=>card(x.titulo,`${fmt(x.data)} · ${x.horario||''}`,esc(x.descricao))).join('')||empty('Sem atividades futuras.')}</section></main>`;}
-function scales(){const rows=sorted('escalas').filter(x=>x.data>=today());return `<main class="page"><p class="eyebrow">ORGANIZAÇÃO DA EQUIPE</p><h1>Escalas</h1><p class="lead">Consulte as equipes e os compromissos dos próximos cultos.</p>${rows.map(x=>card(x.tipo||'Sonoplastia',fmt(x.data),`<b>Equipe:</b> ${esc((x.nomes||[]).join(' · '))}<br>${esc(x.observacoes||'')}`)).join('')||empty('Nenhuma escala futura encontrada.')}</main>`;}
-function songs(){const rows=sorted('louvores').filter(x=>x.data>=today());return `<main class="page"><p class="eyebrow">MINISTÉRIO DA MÚSICA</p><h1>Louvores</h1><p class="lead">Repertório organizado por programação.</p>${rows.map(x=>card('Repertório · '+fmt(x.data),'Ordem de execução',(x.musicas||[]).map((m,i)=>`<div class="song"><span>${String(i+1).padStart(2,'0')}</span>${esc(m)}</div>`).join('')+esc(x.observacoes||''))).join('')||empty('Nenhum repertório cadastrado.')}</main>`;}
-function ads(){return `<main class="page"><p class="eyebrow">COMUNICAÇÃO</p><h1>Avisos</h1><p class="lead">Comunicados e informações importantes.</p>${state.data.anuncios.filter(x=>x.ativo!==false).map(x=>card(x.titulo,fmt(x.data),esc(x.descricao))).join('')||empty('Nenhum aviso disponível.')}</main>`;}
-function more(){return `<main class="page"><p class="eyebrow">CENTRAL</p><h1>Mais recursos</h1><div class="quick-grid"><button data-tab="membros">♙<b>Membros</b><small>Equipe e cadastro</small></button><button data-tab="links">↗<b>Links</b><small>Materiais e recursos</small></button><button data-tab="acoes">✦<b>Ações rápidas</b><small>Atalhos do ministério</small></button><button data-tab="aparencia">◐<b>Aparência</b><small>Tema e cor</small></button><button data-tab="conexao">☁<b>Conexão com planilha</b><small>Configuração de acesso</small></button></div></main>`;}
-function simpleList(key,title,subtitle){return `<main class="page"><p class="eyebrow">CENTRAL DE SONOPLASTIA</p><h1>${title}</h1><p class="lead">${subtitle}</p>${(state.data[key]||[]).map(x=>card(x.titulo||x.nome||x.label||'Registro',x.categoria||'',esc(x.descricao||x.url||''))).join('')||empty('Nenhum registro disponível.')}</main>`;}
-function appearance(){return `<main class="page"><p class="eyebrow">PERSONALIZAÇÃO</p><h1>Aparência</h1><p class="lead">As preferências ficam salvas neste dispositivo.</p><section class="settings"><label>Tema do aplicativo</label><select id="theme-select"><option value="system" ${state.theme==='system'?'selected':''}>Padrão do dispositivo</option><option value="light" ${state.theme==='light'?'selected':''}>Claro</option><option value="dark" ${state.theme==='dark'?'selected':''}>Escuro</option></select><label>Cor principal</label><div class="palette">${palettes.map(([name,color])=>`<button title="${name}" aria-label="${name}" data-accent="${color}" class="${state.accent===color?'selected':''}" style="--swatch:${color}"></button>`).join('')}</div></section></main>`;}
-function connection(){const c=state.config;return `<main class="page"><p class="eyebrow">INTEGRAÇÃO DE DADOS</p><h1>Conectar planilha</h1><p class="lead">A PWA está separada do Apps Script. A conexão real exige autorização Google e um mapeamento confirmado das colunas da planilha.</p><section class="settings"><label>ID da planilha</label><input id="sheet-id" value="${esc(c.spreadsheetId||'')}" placeholder="ID da planilha Google"><label>OAuth Client ID</label><input id="oauth-id" value="${esc(c.clientId||'')}" placeholder="Cliente OAuth do Google"><p class="hint">Esses dados ainda não estão configurados. Não coloque senha, chave privada ou credencial de service account aqui.</p><button class="btn primary" data-action="save-config">Salvar configuração</button><button class="btn secondary" data-action="clear-config">Limpar</button></section></main>`;}
-function current(){switch(state.tab){case'escalas':return scales();case'louvores':return songs();case'anuncios':return ads();case'mais':return more();case'membros':return simpleList('membros','Membros','Cadastro da equipe');case'links':return simpleList('links','Links úteis','Materiais e recursos');case'acoes':return simpleList('acoes','Ações rápidas','Atalhos configurados');case'aparencia':return appearance();case'conexao':return connection();default:return home();}}
-function render(){applyAppearance();const root=$('#app');root.innerHTML=topbar()+current()+nav()+(state.notice?`<div class="toast">${esc(state.notice)}</div>`:'');}
+
+const demo = {
+  cultos: [
+    { id:'c1', data:'2026-12-19', titulo:'Culto de Sábado', horario:'09:00', descricao:'Programação semanal' },
+    { id:'c2', data:'2026-12-23', titulo:'Culto de Oração', horario:'19:30', descricao:'Momento de oração e comunhão' }
+  ],
+  escalas: [
+    { id:'e1', data:'2026-12-19', tipo:'Sonoplastia', nomes:['Milena','João Pedro'], observacoes:'Chegar com antecedência para a passagem de som.' },
+    { id:'e2', data:'2026-12-23', tipo:'Sonoplastia', nomes:['Cristiano','Guilherme'], observacoes:'Culto de oração.' }
+  ],
+  anuncios: [
+    { id:'a1', data:'2026-12-19', titulo:'Passagem de som', descricao:'Equipe reunida antes do culto para testar microfones e instrumentos.', ativo:true },
+    { id:'a2', data:'2026-12-17', titulo:'Atualização do repertório', descricao:'Confira os louvores e materiais da próxima programação.', ativo:true }
+  ],
+  louvores: [{ id:'l1', data:'2026-12-19', musicas:['Louvor de abertura','Louvor especial'], observacoes:'Revisar as faixas antes do culto.' }],
+  links: [], acoes: [], membros: []
+};
+
+const navItems = [
+  ['inicio','⌂','Início'],
+  ['escalas','▦','Escalas'],
+  ['anuncios','◇','Anúncios'],
+  ['membros','♙','Membros'],
+  ['administracao','☷','Administração']
+];
+const titles = { inicio:'Início', escalas:'Escalas', anuncios:'Anúncios', membros:'Membros', administracao:'Administração', louvores:'Louvores', links:'Links úteis', acoes:'Ações rápidas', aparencia:'Aparência', conexao:'Conexão com planilha' };
+const palettes = [['Preto','#17191c'],['Cinza','#555b63'],['Azul petróleo','#174b57'],['Azul profundo','#253b62'],['Verde escuro','#315b46'],['Vinho','#663b4b']];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'); };
+const fmt = d => d ? new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'}) : 'Data a confirmar';
+const shortDate = d => d ? new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}) : '--';
+const demoMode = () => new URLSearchParams(location.search).get('demo') === '1';
+const sorted = key => [...(state.data[key] || [])].sort((a,b)=>String(a.data||'').localeCompare(String(b.data||'')));
+function applyAppearance(){
+  const root=document.documentElement;
+  root.dataset.theme=state.theme;
+  root.style.setProperty('--accent',state.accent);
+  root.style.setProperty('--accent-contrast',state.accent==='#f4f5f6'?'#17191c':'#fff');
+  localStorage.setItem('sono-theme-mode',state.theme);
+  localStorage.setItem('sono-accent',state.accent);
+}
+function notice(message){state.notice=message;render();window.clearTimeout(notice.timer);notice.timer=window.setTimeout(()=>{state.notice='';render();},4000);}
+function icon(name){
+  const paths={
+    bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+    menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+    close:'<path d="m18 6-12 12M6 6l12 12"/>',
+    arrow:'<path d="M5 12h14m-7-7 7 7-7 7"/>',
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    settings:'<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/>',
+    people:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+    home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1Z"/>',
+    sound:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/>'
+  };
+  return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(paths[name]||paths.home)+'</svg>';
+}
+function topbar(){
+  const active=titles[state.tab]||'Central';
+  return `<header class="topbar">
+    <div class="brand-symbol">${icon('sound')}</div>
+    <div class="topbar-copy"><small>CENTRAL DE SONOPLASTIA</small><strong>${esc(active)}</strong></div>
+    <span class="demo-pill">${demoMode()?'PRÉVIA':'INTEGRAÇÃO PENDENTE'}</span>
+    <button class="top-action" data-action="notifications" aria-label="Notificações">${icon('bell')}</button>
+    <button class="top-action menu-trigger" data-action="menu" aria-label="Abrir menu">${icon(state.menuOpen?'close':'menu')}</button>
+  </header>`;
+}
+function nav(){
+  return `<nav class="bottom-nav" aria-label="Navegação principal">${navItems.map(([id,ic,label])=>`<button class="nav-item ${state.tab===id?'active':''}" data-tab="${id}" aria-current="${state.tab===id?'page':'false'}"><span class="nav-indicator"><span class="nav-glyph">${ic}</span></span><small>${label}</small></button>`).join('')}</nav>`;
+}
+function menu(){
+  if(!state.menuOpen)return '';
+  return `<div class="drawer-backdrop" data-action="close-menu"><aside class="drawer" aria-label="Menu da Central" onclick="event.stopPropagation()"><div class="drawer-head"><div><small>SONOPLASTIA</small><strong>Central de recursos</strong></div><button class="top-action" data-action="close-menu" aria-label="Fechar">${icon('close')}</button></div><div class="drawer-links">
+    <button data-tab="louvores">${icon('music')}Louvores</button><button data-tab="links">${icon('arrow')}Links úteis</button><button data-tab="acoes">${icon('settings')}Ações rápidas</button><button data-tab="aparencia">${icon('settings')}Aparência</button><button data-tab="conexao">${icon('calendar')}Conexão com planilha</button>
+  </div><p class="drawer-foot">Acesso aos recursos complementares</p></aside></div>`;
+}
+function section(title,subtitle='',action=''){return `<div class="section-head"><div><h2>${title}</h2>${subtitle?`<p>${subtitle}</p>`:''}</div>${action}</div>`;}
+function empty(message){return `<div class="empty-state"><span class="empty-icon">${icon('calendar')}</span><p>${message}</p></div>`;}
+function card(title,meta,body=''){
+  return `<article class="content-card"><div class="card-main"><strong>${esc(title||'Aviso')}</strong><small>${esc(meta||'')}</small></div>${body?`<p>${body}</p>`:''}</article>`;
+}
+function home(){
+  const upcoming=sorted('cultos').filter(x=>x.data>=today());
+  const next=upcoming[0];
+  const alerts=state.data.anuncios.filter(x=>x.ativo!==false);
+  const nextScale=sorted('escalas').find(x=>x.data>=today());
+  const name=localStorage.getItem('sono-member-name')||'Equipe de Sonoplastia';
+  return `<main class="page home-page">
+    <section class="welcome-block"><div class="avatar-mark">${icon('sound')}</div><div class="welcome-text"><small>BEM-VINDO À CENTRAL</small><h1>Olá, ${esc(name)}.</h1><p>Vamos preparar tudo para a próxima programação?</p></div></section>
+    <section class="feature-card">
+      <div class="feature-backdrop"></div><div class="feature-content">
+        <span class="overline">PRÓXIMA PROGRAMAÇÃO</span>
+        <h2>${esc(next?.titulo||'Programação em atualização')}</h2>
+        <p>${next?`${fmt(next.data)} · ${esc(next.horario||'Horário a confirmar')}`:'Consulte os próximos compromissos da equipe.'}</p>
+        <button class="feature-button" data-tab="escalas">Ver programação ${icon('arrow')}</button>
+      </div>
+      <div class="feature-mark">${icon('sound')}</div>
+    </section>
+    <section class="home-section">
+      ${section('Minha próxima escala','Seu próximo compromisso')}
+      ${nextScale?`<article class="next-scale-card"><div class="date-tile"><b>${new Date(nextScale.data+'T12:00:00').getDate()}</b><small>${new Date(nextScale.data+'T12:00:00').toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}</small></div><div class="next-scale-copy"><strong>${esc(nextScale.tipo||'Sonoplastia')}</strong><p>${fmt(nextScale.data)}</p><small>${esc((nextScale.nomes||[]).join(' · ')||'Equipe a confirmar')}</small></div><span class="card-arrow">${icon('arrow')}</span></article>`:empty('Nenhum compromisso futuro cadastrado.')}
+    </section>
+    <section class="home-section">
+      ${section('Avisos recentes','Comunicados importantes',`<button class="text-action" data-tab="anuncios">Ver todos</button>`)}
+      ${alerts.slice(0,2).map(x=>card(x.titulo,fmt(x.data),esc(x.descricao))).join('')||empty('Nenhum aviso ativo.')}
+    </section>
+    <section class="home-section">
+      ${section('Acesso rápido','O que você precisa acessar?')}
+      <div class="shortcut-grid">
+        <button data-tab="escalas" class="shortcut-card"><span>${icon('calendar')}</span><b>Escalas</b><small>Compromissos</small></button>
+        <button data-tab="anuncios" class="shortcut-card"><span>${icon('bell')}</span><b>Anúncios</b><small>Comunicados</small></button>
+        <button data-tab="membros" class="shortcut-card"><span>${icon('people')}</span><b>Membros</b><small>Equipe</small></button>
+        <button data-tab="administracao" class="shortcut-card"><span>${icon('settings')}</span><b>Administração</b><small>Gerenciar central</small></button>
+      </div>
+    </section>
+  </main>`;
+}
+function scales(){
+  const rows=sorted('escalas').filter(x=>x.data>=today());
+  return `<main class="page inner-page"><p class="eyebrow">ORGANIZAÇÃO DA EQUIPE</p><h1>Escalas</h1><p class="lead">Consulte os próximos compromissos e a composição das equipes.</p>
+    <div class="list-toolbar"><span>${rows.length} compromisso(s) futuro(s)</span><span class="status-dot">Atualização demonstrativa</span></div>
+    ${rows.map(x=>`<article class="schedule-card"><div class="schedule-date"><b>${new Date(x.data+'T12:00:00').getDate()}</b><small>${new Date(x.data+'T12:00:00').toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}</small></div><div class="schedule-body"><small class="eyebrow">${esc(x.tipo||'SONOPLASTIA')}</small><h3>${fmt(x.data)}</h3><p>${esc((x.nomes||[]).join(' · ')||'Equipe a confirmar')}</p>${x.observacoes?`<small>${esc(x.observacoes)}</small>`:''}</div></article>`).join('')||empty('Nenhuma escala futura encontrada.')}
+  </main>`;
+}
+function ads(){
+  const rows=state.data.anuncios.filter(x=>x.ativo!==false).sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
+  return `<main class="page inner-page"><p class="eyebrow">COMUNICAÇÃO DA EQUIPE</p><h1>Anúncios</h1><p class="lead">Orientações, avisos e informações importantes para o ministério.</p>
+  ${rows.map(x=>card(x.titulo,fmt(x.data),esc(x.descricao))).join('')||empty('Nenhum anúncio disponível.')}
+  </main>`;
+}
+function members(){
+  const rows=state.data.membros||[];
+  return `<main class="page inner-page"><p class="eyebrow">PESSOAS E RESPONSABILIDADES</p><h1>Membros</h1><p class="lead">Consulte os integrantes e as informações da equipe de Sonoplastia.</p>
+    ${rows.map(x=>card(x.nome||x.titulo||'Membro',x.ministerio||x.categoria||'Equipe',esc(x.descricao||''))).join('')||empty('Os membros serão exibidos aqui quando a conexão com a planilha estiver configurada.')}
+  </main>`;
+}
+function admin(){
+  return `<main class="page inner-page"><p class="eyebrow">CONTROLE DA CENTRAL</p><h1>Administração</h1><p class="lead">Acesse configurações e recursos complementares do ministério.</p>
+    <div class="admin-list">
+      <button class="admin-row" data-tab="louvores"><span class="admin-icon">${icon('music')}</span><span><b>Louvores</b><small>Repertórios e programação musical</small></span>${icon('arrow')}</button>
+      <button class="admin-row" data-tab="links"><span class="admin-icon">${icon('arrow')}</span><span><b>Links úteis</b><small>Materiais e recursos externos</small></span>${icon('arrow')}</button>
+      <button class="admin-row" data-tab="acoes"><span class="admin-icon">${icon('settings')}</span><span><b>Ações rápidas</b><small>Atalhos do ministério</small></span>${icon('arrow')}</button>
+      <button class="admin-row" data-tab="aparencia"><span class="admin-icon">${icon('settings')}</span><span><b>Aparência</b><small>Tema claro, escuro e destaque</small></span>${icon('arrow')}</button>
+      <button class="admin-row" data-tab="conexao"><span class="admin-icon">${icon('calendar')}</span><span><b>Conexão com planilha</b><small>Configuração da fonte de dados</small></span>${icon('arrow')}</button>
+    </div>
+  </main>`;
+}
+function simpleList(key,title,subtitle){
+  const rows=state.data[key]||[];
+  return `<main class="page inner-page"><p class="eyebrow">CENTRAL DE SONOPLASTIA</p><h1>${title}</h1><p class="lead">${subtitle}</p>${rows.map(x=>card(x.titulo||x.nome||x.label||'Registro',x.categoria||'',esc(x.descricao||x.url||''))).join('')||empty('Nenhum registro disponível na prévia.')}</main>`;
+}
+function appearance(){
+  return `<main class="page inner-page"><p class="eyebrow">PERSONALIZAÇÃO</p><h1>Aparência</h1><p class="lead">Ajuste a apresentação da Central neste dispositivo.</p><section class="settings-card"><label for="theme-select">Tema do aplicativo</label><select id="theme-select"><option value="system" ${state.theme==='system'?'selected':''}>Padrão do dispositivo</option><option value="light" ${state.theme==='light'?'selected':''}>Claro</option><option value="dark" ${state.theme==='dark'?'selected':''}>Escuro</option></select><label>Cor de destaque</label><div class="palette">${palettes.map(([name,color])=>`<button title="${name}" aria-label="${name}" data-accent="${color}" class="${state.accent===color?'selected':''}" style="--swatch:${color}"></button>`).join('')}</div><p class="hint">A identidade principal permanece em preto e branco. A cor escolhida é usada apenas nos indicadores e detalhes de seleção.</p></section></main>`;
+}
+function connection(){
+  const c=state.config;
+  return `<main class="page inner-page"><p class="eyebrow">INTEGRAÇÃO DE DADOS</p><h1>Conexão com planilha</h1><p class="lead">A prévia está isolada do aplicativo atual. A conexão real depende da autorização Google e do mapeamento confirmado das colunas.</p><section class="settings-card"><label for="sheet-id">ID da planilha</label><input id="sheet-id" value="${esc(c.spreadsheetId||'')}" placeholder="ID da planilha Google"><label for="oauth-id">OAuth Client ID</label><input id="oauth-id" value="${esc(c.clientId||'')}" placeholder="Cliente OAuth do Google"><p class="hint">Não informe senhas, chaves privadas ou credenciais de service account.</p><button class="solid-button" data-action="save-config">Salvar configuração</button><button class="plain-button" data-action="clear-config">Limpar configuração</button></section></main>`;
+}
+function songs(){
+  const rows=sorted('louvores').filter(x=>x.data>=today());
+  return `<main class="page inner-page"><p class="eyebrow">MINISTÉRIO DA MÚSICA</p><h1>Louvores</h1><p class="lead">Repertório organizado por programação.</p>${rows.map(x=>card('Repertório · '+fmt(x.data),'Ordem de execução',(x.musicas||[]).map((m,i)=>`<div class="song-row"><span>${String(i+1).padStart(2,'0')}</span>${esc(m)}</div>`).join('')+esc(x.observacoes||''))).join('')||empty('Nenhum repertório cadastrado.')}</main>`;
+}
+function current(){
+  switch(state.tab){
+    case'escalas':return scales();
+    case'anuncios':return ads();
+    case'membros':return members();
+    case'administracao':return admin();
+    case'louvores':return songs();
+    case'links':return simpleList('links','Links úteis','Materiais e recursos do ministério.');
+    case'acoes':return simpleList('acoes','Ações rápidas','Atalhos disponíveis para a equipe.');
+    case'aparencia':return appearance();
+    case'conexao':return connection();
+    default:return home();
+  }
+}
+function render(){
+  applyAppearance();
+  const root=$('#app');
+  root.innerHTML=topbar()+current()+nav()+menu()+(state.notice?`<div class="toast">${esc(state.notice)}</div>`:'');
+}
 function seedDemo(){state.data=structuredClone(demo);render();}
-async function loadLive(){if(!state.config.spreadsheetId||!state.config.clientId){notice('Prévia visual pronta. Falta configurar o acesso à planilha.');return;}notice('Configuração salva. O mapeamento e a autorização ainda precisam ser concluídos.');}
-document.addEventListener('click',async e=>{const tab=e.target.closest('[data-tab]');if(tab){state.tab=tab.dataset.tab;render();return;}const accent=e.target.closest('[data-accent]');if(accent){state.accent=accent.dataset.accent;render();return;}const action=e.target.closest('[data-action]')?.dataset.action;if(action==='appearance'){state.tab='aparencia';render();}if(action==='save-config'){state.config={spreadsheetId:$('#sheet-id')?.value.trim(),clientId:$('#oauth-id')?.value.trim()};saveConfig(state.config);notice('Configuração salva neste dispositivo.');}if(action==='clear-config'){clearConfig();state.config=loadConfig();render();}if(action==='theme'){state.theme=state.theme==='dark'?'light':'dark';render();}});
+function loadLive(){
+  render();
+  if(!state.config.spreadsheetId||!state.config.clientId)state.notice='Prévia visual: os dados apresentados são fictícios.';
+}
+document.addEventListener('click',e=>{
+  const tab=e.target.closest('[data-tab]');
+  if(tab){state.tab=tab.dataset.tab;state.menuOpen=false;render();return;}
+  const accent=e.target.closest('[data-accent]');
+  if(accent){state.accent=accent.dataset.accent;render();return;}
+  const action=e.target.closest('[data-action]')?.dataset.action;
+  if(action==='menu'){state.menuOpen=!state.menuOpen;render();}
+  if(action==='close-menu'){state.menuOpen=false;render();}
+  if(action==='notifications'){notice('A central de notificações será conectada aos avisos da equipe.');}
+  if(action==='save-config'){state.config={spreadsheetId:$('#sheet-id')?.value.trim(),clientId:$('#oauth-id')?.value.trim()};saveConfig(state.config);notice('Configuração salva neste dispositivo.');}
+  if(action==='clear-config'){clearConfig();state.config=loadConfig();render();}
+});
 document.addEventListener('change',e=>{if(e.target.id==='theme-select'){state.theme=e.target.value;render();}});
-if(demoMode())seedDemo();else{render();loadLive();}
+window.addEventListener('error',e=>{const root=$('#app');if(root&&!root.querySelector('.fatal-error'))root.insertAdjacentHTML('beforeend','<div class="fatal-error">Não foi possível carregar um componente. Atualize a página para tentar novamente.</div>');});
+if(demoMode())seedDemo();else loadLive();
