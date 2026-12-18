@@ -193,7 +193,7 @@ function connection(){
 }
 function songs(){
   const rows=sorted('louvores').filter(x=>x.data>=today());
-  return `<main class="page inner-page"><p class="eyebrow">MINISTÉRIO DA MÚSICA</p><h1>Louvores</h1><p class="lead">Repertório organizado por programação.</p>${rows.map(x=>card('Repertório · '+fmt(x.data),'Ordem de execução',(x.musicas||[]).map((m,i)=>`<div class="song-row"><span>${String(i+1).padStart(2,'0')}</span>${esc(m)}</div>`).join('')+esc(x.observacoes||''))).join('')||empty('Nenhum repertório cadastrado.')}</main>`;
+  return `<main class="page inner-page"><p class="eyebrow">MINISTÉRIO DA MÚSICA</p><h1>Louvores</h1><p class="lead">Repertório organizado por programação.</p>${rows.map(x=>card('Repertório · '+fmt(x.data),'Ordem de execução',(x.faixas?.length?x.faixas.map((f,i)=>`<div class="song-row"><span>${String(f.ordem||i+1).padStart(2,'0')}</span>${f.link?`<a href="${esc(f.link)}" target="_blank" rel="noopener noreferrer">${esc(f.nome)}</a>`:esc(f.nome)}</div>`).join(''):(x.musicas||[]).map((m,i)=>`<div class="song-row"><span>${String(i+1).padStart(2,'0')}</span>${esc(m)}</div>`).join(''))+esc(x.observacoes||''))).join('')||empty('Nenhum repertório cadastrado.')}</main>`;
 }
 function current(){
   switch(state.tab){
@@ -332,7 +332,7 @@ function mapSheetData(payload){
     const data=parseDate(pick(r,'Data'));if(!data)return;
     if(!songMap.has(data))songMap.set(data,{id:'louvores-'+data,data,musicas:[],faixas:[],observacoes:''});
     const target=songMap.get(data);
-    target.faixas.push({ordem:Number(pick(r,'Ordem'))||i+1,nome:String(pick(r,'Louvor')),link:String(pick(r,'Link individual','Link')||''),videoId:String(pick(r,'Video ID')||'')});
+    target.faixas.push({ordem:Number(pick(r,'Ordem'))||i+1,nome:String(pick(r,'Título encontrado','Titulo encontrado','Louvor')),link:String(pick(r,'Link individual','Link')||''),videoId:String(pick(r,'Video ID')||'')});
   });
   songMap.forEach(x=>{x.faixas.sort((a,b)=>a.ordem-b.ordem);x.musicas=x.faixas.map(f=>f.nome).filter(Boolean);});
   louvor.forEach((r,i)=>{
